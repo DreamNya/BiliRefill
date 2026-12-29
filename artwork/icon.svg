@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+        <linearGradient id="glass" x2="0" y2="1">
+            <stop stop-color="#f4faff"/>
+            <stop offset=".45" stop-color="#cde4ff"/>
+            <stop offset="1" stop-color="#a0d2ff"/>
+        </linearGradient>
+        <linearGradient id="soda" x1=".2" x2=".65" y2="1">
+            <stop stop-color="#37d5ff"/>
+            <stop offset=".6" stop-color="#12bdf7"/>
+            <stop offset="1" stop-color="#49cdff"/>
+        </linearGradient>
+        <linearGradient id="pink" x2="0" y2="1">
+            <stop stop-color="#ff619c"/>
+            <stop offset="1" stop-color="#ff2e76"/>
+        </linearGradient>
+        <path id="cup" d="M4.6 70C4.6 49 9.8 32.4 21 27.5C32 22.5 77 22.5 88.5 27.5C99.5 32.4 103 49 103 70C103 92 99.5 108 88 116.5C77 124.7 30 124.7 19 116.5C8 108 4.6 92 4.6 70Z"/>
+        <path id="handle" d="M99 48C132 39 132 98 96 98L98 85C119 85 119 56 100 61Z"/>
+        <path id="handle-small" d="M100 49C131 41 131 97 96 97"/>
+        <path id="antenna" d="M38 26 26 10M69 26 81 10"/>
+        <path id="wave" d="M10 60C30 50 43 64 66 56"/>
+        <path id="play" d="M39 72Q39 65.5 45 68.5L74 85Q79.5 88.3 74 91.6L45 108Q39 111.3 39 104.5Z"/>
+        <clipPath id="inside">
+            <path d="M10.5 70C10.5 47 16 35 24 32.4C36 28.4 72 28.4 84.8 32.4C93 35 97 48 97 70C97 90 94 105 84 111.6C75 118 32 118 23 111.6C13 105 10.5 90 10.5 70Z"/>
+        </clipPath>
+    </defs>
+    <g stroke="white">
+        <use href="#handle" class="detail" stroke-width="9.2"/>
+        <use href="#handle-small" class="compact" stroke-width="15"/>
+        <use href="#cup" stroke-width="10.2"/>
+        <use href="#antenna" stroke-width="20"/>
+    </g>
+    <g class="outline" stroke="#08265c" stroke-width="5.8">
+        <use href="#handle" class="detail" fill="url(#glass)"/>
+        <use href="#handle-small" class="compact" stroke-width="10"/>
+        <use href="#cup" fill="white"/>
+    </g>
+    <g clip-path="url(#inside)">
+        <rect width="108" height="120" fill="url(#glass)"/>
+        <ellipse cx="54" cy="32" rx="37" ry="5.9" fill="#cde6ff" stroke="#79b9f5" stroke-width="2.6"/>
+        <path d="M6 62C30 49 43 64 66 56S88 54 102 57V120H6Z" fill="url(#soda)"/>
+        <path d="M67 56Q83 61 100 55" stroke="white" stroke-width="2.7"/>
+        <use href="#wave" stroke="white" stroke-width="10.4"/>
+        <use href="#wave" stroke="url(#pink)" stroke-width="6.7"/>
+        <circle cx="66" cy="56" r="8.7" fill="url(#pink)"/>
+        <circle cx="66" cy="56" r="4.5" fill="white"/>
+        <use href="#play" fill="white" stroke="#08265c" stroke-width="5.5"/>
+        <g fill="none" stroke="white">
+            <path d="M23 42Q21 45 20 50M90 45 91 49" stroke-width="5.2"/>
+            <path d="M19.5 70Q18 78 20.5 87" stroke-width="6.6" opacity=".88"/>
+        </g>
+        <g class="detail">
+            <path d="M60 111Q85 112 90 96Q88 112 71 113.5Q55 114.5 60 111" fill="#a4eeff"/>
+            <g stroke="white" stroke-width="1.8" fill="#85e2ff">
+                <circle cx="83" cy="79" r="4.7"/>
+                <circle cx="88.5" cy="68.2" r="2.6"/>
+                <circle cx="27.3" cy="97.6" r="3.6"/>
+            </g>
+            <circle cx="81.7" cy="77.6" r="1.7" fill="white"/>
+        </g>
+    </g>
+    <use href="#antenna" stroke="#08265c" stroke-width="15"/>
+    <use href="#antenna" class="antenna-light" stroke="#f2f8ff" stroke-width="5.8"/>
+    <style>
+        .compact { display: none; }
+        @media (max-width: 40px) {
+            .detail { display: none; }
+            .compact { display: inline; }
+            .outline { stroke-width: 7.4; }
+            .antenna-light { stroke-width: 3.5; }
+        }
+    </style>
+</svg>

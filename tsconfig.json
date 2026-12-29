@@ -1,0 +1,23 @@
+{
+    "files": [],
+    "references": [
+        { "path": "./config/tsconfig.shared.json" },
+        { "path": "./config/tsconfig.background.json" },
+        { "path": "./config/tsconfig.worker.json" },
+        { "path": "./config/tsconfig.page.json" },
+        { "path": "./config/tsconfig.tests.json" }
+    ],
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "strict": true,
+        "noEmit": true,
+        "isolatedModules": true,
+        "verbatimModuleSyntax": true,
+        "noUncheckedIndexedAccess": true,
+        "noImplicitReturns": true,
+        "noFallthroughCasesInSwitch": true,
+        "skipLibCheck": true
+    }
+}

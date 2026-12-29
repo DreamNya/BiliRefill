@@ -1,0 +1,501 @@
+@import "./cover.css";
+@import "./popover.css";
+
+@property --bilirefill-reveal {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
+.bilirefill-mark,
+.bilirefill-details,
+.bilirefill-panel {
+    user-select: none;
+}
+
+.bilirefill-cover {
+    position: relative;
+}
+.bilirefill-inline {
+    display: inline-block;
+    vertical-align: top;
+}
+
+/* 复用扩展条的开关。仅有角标、尚未查到记录或标记已移除时，保留站点进度。 */
+:root:not(.bilirefill-hide-progress) {
+    /* 空间等页面的标记在封面链接外，独立封面卡的标记在链接内的缩略图上。 */
+    & :is(.bili-video-card__cover, .bili-video-card__image--wrap, .video-card__content, .bili-cover-card):has(
+            .bilirefill-mark > .bilirefill-progress
+        )
+        :is(.bili-cover-card__progress, .bili-video-card__progress),
+    /* 原生条与图片或图片链接同级，按各自的封面容器判断。 */
+    & .header-fav-card__image:has(.bilirefill-mark > .bilirefill-progress) > .header-fav-card__progress,
+    & .header-history-video__image:has(.bilirefill-mark > .bilirefill-progress) > .header-history-video__progress,
+    & .continuous-history-card-bottom-left:has(.bilirefill-mark > .bilirefill-progress) > .duration,
+    & .tab-archive-card .pic-box:has(.bilirefill-mark > .bilirefill-progress) > .progress,
+    & .history-list .cover-contain:has(.bilirefill-mark > .bilirefill-progress) > .progress-c {
+        display: none !important;
+    }
+}
+
+/* 站内进度条也接收悬停，空白处仍由站点处理预览和点击。 */
+.bilirefill-mark > .bilirefill-progress {
+    pointer-events: auto;
+}
+
+/* Bilibili Evolved 收起的浮层不能抢走相邻菜单的鼠标事件。
+   角标进入浏览器顶层时父菜单会失去 :hover，须保留鼠标下的角标命中，避免反复开合。 */
+.custom-navbar
+    .custom-navbar-item:not(:hover)
+    .bilirefill-mark
+    > :is(.bilirefill-badge:not(:popover-open:hover), .bilirefill-progress) {
+    pointer-events: none;
+}
+
+/* Evolved 给弹层后代统一设置了 transition: all。角标切换到顶层时不能让定位坐标参与过渡。 */
+.custom-navbar .bilirefill-mark > .bilirefill-badge {
+    transition: none;
+}
+
+/* 历史的日期标题会吸顶，封面内的角标和进度条不能越过标题。 */
+.custom-navbar .custom-navbar-history-list .history-cover-container {
+    isolation: isolate;
+}
+
+/* Evolved 的原生角标距顶 6px、高 20px，窄封面也保持同一条中心线。 */
+.custom-navbar
+    :is(.cover-container, .favorites-cover-container, .watchlater-cover-container)
+    > .bilirefill-mark
+    > .bilirefill-badge {
+    --bilirefill-inset: 6px;
+    padding-block: 2px;
+}
+.bilirefill-cup-theme
+    .custom-navbar
+    :is(.cover-container, .favorites-cover-container, .watchlater-cover-container)
+    > .bilirefill-mark
+    > .bilirefill-badge {
+    --cup: 28px;
+    --size: 11px;
+    --gap: 5px;
+    --rim: 1px;
+    height: 20px;
+    padding-block: 0;
+}
+
+/* 只在有本地标记的封面让出左上角，覆盖 Evolved 组件的多层定位选择器。 */
+.custom-navbar .watchlater-cover-container:has(> .bilirefill-mark) > .remove {
+    left: auto !important;
+    right: 6px !important;
+}
+.custom-navbar .cover-container > .bilirefill-mark > .bilirefill-badge:not(:popover-open) {
+    /* “16小时前”比月日格式更宽。 */
+    max-width: calc(100% - 82px);
+}
+.custom-navbar .watchlater-cover-container > .bilirefill-mark > .bilirefill-badge:not(:popover-open) {
+    max-width: calc(100% - 36px);
+}
+
+/* 收藏日期与左下角时长固定在同一行，长时长也不挪位。 */
+.custom-navbar .favorites-cover-container:has(> .bilirefill-mark) > .favorite-time {
+    inset: auto 6px 6px auto !important;
+}
+
+/* 与同一容器中的“稍后播放”按钮保持相同的绘制层级。 */
+.bili-video-card__image--wrap > .bilirefill-mark {
+    z-index: 9; /* .bili-watch-later--wrap */
+}
+.bili-video-card__cover > .bilirefill-mark {
+    z-index: 200; /* .bili-card-watch-later */
+}
+.video-card > .video-card__content > .bilirefill-mark {
+    z-index: 20; /* .watch-later */
+}
+/* 预览卡片内展开的角标也能盖住“稍后播放”。 */
+:is(.bili-video-card__image--wrap, .bili-video-card__cover, .video-card__content)
+    > .bilirefill-mark:has(> .bilirefill-badge[data-detail]) {
+    z-index: 201;
+}
+
+.bilirefill-details:popover-open {
+    --bilirefill-sub: var(--text2, light-dark(#657285, #a5b2c6));
+    --bilirefill-line: var(--line_regular, light-dark(#e8ecf2, #394250));
+    width: 336px;
+    max-height: min(45vh, var(--bilirefill-room, 100vh));
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+}
+/* 保持封面与浮层之间可连续悬停。 */
+.bilirefill-details::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 8px;
+}
+.bilirefill-details[data-side="below"]::before {
+    bottom: 100%;
+}
+.bilirefill-details[data-side="above"]::before {
+    top: 100%;
+}
+.bilirefill-details-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--bilirefill-line);
+}
+.bilirefill-details-title::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: var(--brand_blue, #00aeec);
+    mask: url("./icons/parts.svg") center / contain no-repeat;
+}
+.bilirefill-count,
+.bilirefill-latest {
+    color: var(--bilirefill-sub);
+    font-weight: 400;
+    font-size: 12px;
+}
+.bilirefill-count {
+    margin-left: auto;
+}
+.bilirefill-latest {
+    flex-basis: 100%;
+}
+.bilirefill-details .bilirefill-parts {
+    padding: 0 14px;
+    margin: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+.bilirefill-parts .bilirefill-part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    align-items: center;
+    margin: 0;
+    padding: 10px 0;
+    font: inherit;
+    color: inherit;
+}
+.bilirefill-part + .bilirefill-part {
+    border-top: 1px solid var(--bilirefill-line);
+}
+.bilirefill-part-name {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 550;
+}
+.bilirefill-part-date,
+.bilirefill-part-status {
+    color: var(--bilirefill-sub);
+    font-size: 12px;
+}
+.bilirefill-part[data-state="watched"] .bilirefill-part-status {
+    color: inherit;
+}
+.bilirefill-part.bilirefill-measured::after {
+    content: "";
+    grid-column: 1 / -1;
+    border-radius: 2px;
+    margin-top: 3px;
+    height: 2px;
+    background: linear-gradient(
+        to right,
+        var(--bilirefill-progress-color, #ff78a5) var(--bilirefill-width),
+        var(--bilirefill-line) 0
+    );
+}
+@media (max-width: 340px) {
+    .bilirefill-part-date {
+        grid-column: 1 / -1;
+    }
+}
+
+.bilirefill-panel {
+    box-sizing: border-box;
+    position: fixed;
+    color-scheme: light dark;
+    font:
+        400 13px/1.5 system-ui,
+        sans-serif;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    letter-spacing: normal;
+    z-index: 2147483646;
+    /* 删除按钮向左展开，靠近窗口边缘时为它留出可见空间。 */
+    left: max(8px, var(--bilirefill-left, 38px) - var(--bilirefill-reveal));
+    bottom: 22px;
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    border: 4px solid transparent;
+    cursor: move;
+    touch-action: none;
+    border-radius: 10px;
+    color: #fff;
+    background: rgb(17 26 42 / var(--bilirefill-panel-alpha, 88%));
+    box-shadow: 0 2px 10px rgb(0 0 0 / 14%);
+    backdrop-filter: blur(8px);
+}
+.bilirefill-panel[hidden],
+.bilirefill-actions[hidden],
+.bilirefill-panel:has(.bilirefill-actions[hidden]):has(.bilirefill-status:empty) {
+    display: none;
+}
+.bilirefill-panel:has(.bilirefill-settings[aria-expanded="true"]) {
+    --bilirefill-reveal: 30px;
+}
+.bilirefill-actions,
+.bilirefill-status {
+    cursor: default;
+}
+.bilirefill-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+.bilirefill-panel button,
+.bilirefill-visited {
+    box-sizing: border-box;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 5px 10px;
+    font: inherit;
+    font-weight: 500;
+    color: inherit;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+}
+.bilirefill-panel button {
+    cursor: pointer;
+}
+.bilirefill-resume::before,
+.bilirefill-visited::before,
+.bilirefill-settings::before,
+.bilirefill-delete::before {
+    content: "";
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+}
+.bilirefill-panel .bilirefill-resume {
+    gap: 0;
+    white-space: pre;
+}
+.bilirefill-resume::before {
+    width: 13px;
+    height: 14px;
+    margin-right: 6px;
+    background: #77dbff;
+    clip-path: polygon(8% 0, 100% 50%, 8% 100%);
+}
+.bilirefill-resume .bilirefill-extra {
+    overflow: hidden;
+    pointer-events: none;
+}
+.bilirefill-visited::before {
+    mask: url("./icons/eye.svg") center / contain no-repeat;
+}
+.bilirefill-panel .bilirefill-settings {
+    color: #ccd4df;
+    padding: 6px 8px;
+    position: relative;
+}
+.bilirefill-settings::before {
+    mask: url("./icons/gear.svg") center / contain no-repeat;
+}
+.bilirefill-panel .bilirefill-delete {
+    order: -1;
+    flex: none;
+    width: var(--bilirefill-reveal);
+    margin-right: -2px;
+    padding: 0;
+    overflow: hidden;
+    color: #ccd4df;
+}
+.bilirefill-delete::before {
+    mask: url("./icons/trash.svg") center / contain no-repeat;
+}
+.bilirefill-settings::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    height: 14px;
+    width: 1px;
+    background: rgb(255 255 255 / 18%);
+}
+.bilirefill-panel button:is(:hover, :focus-visible) {
+    background: rgb(255 255 255 / 12%);
+}
+.bilirefill-panel .bilirefill-delete:is(:hover, :focus-visible) {
+    color: #ff9ec0;
+}
+.bilirefill-panel button:focus-visible {
+    outline: 2px solid #78d9ff;
+    outline-offset: -2px;
+}
+/* 鼠标落在四周的拖动边缘时，保持紧凑布局。 */
+@media (hover: hover) and (pointer: fine) {
+    .bilirefill-panel:where(:has(.bilirefill-resume):has(.bilirefill-status:empty)) {
+        & button {
+            min-height: 24px;
+        }
+        & button:not(.bilirefill-delete) {
+            padding: 3px 7px;
+        }
+        & .bilirefill-resume {
+            font-size: 12px;
+            line-height: 18px;
+        }
+        &:not(:has(.bilirefill-actions:hover, :focus-visible)) {
+            --bilirefill-panel-alpha: 76%;
+            & .bilirefill-extra {
+                width: 0;
+            }
+        }
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .bilirefill-panel {
+        transition: --bilirefill-reveal 180ms ease-out;
+    }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .bilirefill-resume .bilirefill-extra {
+        interpolate-size: allow-keywords;
+        transition: width 180ms ease-out;
+    }
+}
+.bilirefill-status:not(:empty) {
+    max-width: 320px;
+    padding: 9px 13px;
+    color: #ffe4ed;
+    overflow-wrap: anywhere;
+}
+.bilirefill-actions:not([hidden]) + .bilirefill-status:not(:empty) {
+    border-top: 1px solid rgb(255 255 255 / 14%);
+}
+
+.bilirefill-cup {
+    display: none;
+}
+.bilirefill-strawberry .bilirefill-panel {
+    --pill-hover: linear-gradient(#ff538d, #ec2168);
+    --delete-rim: #ff79a6;
+    --delete-icon: #e5276d;
+    --delete-hover: #b6114a;
+    --status-text: #a6154b;
+    --status-border: #ffd6e4;
+}
+.bilirefill-sky-soda .bilirefill-panel {
+    --pill-hover: linear-gradient(#0079e3, #0065c9);
+    --delete-rim: #50daff;
+    --delete-icon: #007ba9;
+    --delete-hover: #004c89;
+    --status-text: #004c89;
+    --status-border: #a4ebff;
+}
+/* 杯子覆盖胶囊左端，超出胶囊的部分也能点击。 */
+.bilirefill-cup-theme .bilirefill-panel {
+    --cup: 44px;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    filter: drop-shadow(0 1px 2px rgb(28 36 81 / 32%));
+
+    & .bilirefill-settings {
+        display: none;
+    }
+    & .bilirefill-actions {
+        position: relative;
+        isolation: isolate;
+    }
+    /* 固定杯身下的 24px，收起时只有左端向右移动。最后 6px 从左裁掉杯底的余边。 */
+    & .bilirefill-actions::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -2px auto -2px -2px;
+        width: calc(var(--bilirefill-reveal) + 24px);
+        clip-path: inset(0 0 0 max(0px, 24px - var(--bilirefill-reveal) * 4));
+        border-radius: 999px;
+        background: white;
+        box-shadow: inset 0 0 0 2px var(--delete-rim);
+        pointer-events: none;
+    }
+    & .bilirefill-delete {
+        justify-content: flex-start;
+        min-height: 24px;
+        border-radius: 999px;
+        color: var(--delete-icon);
+    }
+    & .bilirefill-delete::before {
+        margin-left: 7px;
+    }
+    & .bilirefill-delete:is(:hover, :focus-visible) {
+        color: var(--delete-hover);
+        background: transparent;
+    }
+    & button:focus-visible {
+        outline-color: #173a7a;
+    }
+    & .bilirefill-actions :is(.bilirefill-resume, .bilirefill-visited) {
+        position: relative;
+        isolation: isolate;
+        gap: 0;
+        min-height: 24px;
+        padding: 0 11px 0 0;
+        border-radius: 999px;
+        background: transparent;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 800;
+        text-shadow: 0 1px 1px var(--bilirefill-pill-shadow);
+
+        &::before {
+            content: none;
+        }
+        &::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: -2px -2px -2px 22px;
+            border: 2px solid white;
+            border-radius: inherit;
+            background: var(--bilirefill-pill);
+        }
+        & .bilirefill-cup {
+            display: block;
+            flex: none;
+            margin: -10px 4px -10px 0;
+        }
+    }
+    & .bilirefill-resume:is(:hover, :focus-visible)::after {
+        background-image: var(--pill-hover);
+    }
+    &:has(.bilirefill-status:not(:empty)) {
+        border-radius: 18px;
+        background: white;
+    }
+    & .bilirefill-status:not(:empty) {
+        color: var(--status-text);
+        border-color: var(--status-border);
+    }
+    & .bilirefill-actions:not([hidden]) + .bilirefill-status:not(:empty) {
+        margin-top: 10px;
+    }
+}

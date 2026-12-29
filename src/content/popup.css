@@ -1,0 +1,362 @@
+@import "../shared/brand.css";
+@import "./cover.css";
+@import "./popover.css";
+
+body {
+    width: 344px;
+    padding: 16px 16px 14px;
+}
+.brand {
+    gap: 6px;
+    margin: 0 0 16px;
+}
+#toggleScheme {
+    display: grid;
+    margin-left: auto;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid var(--edge);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px var(--shadow);
+    cursor: pointer;
+}
+#toggleScheme:enabled:hover {
+    background: var(--soft);
+    border-color: var(--blue);
+}
+#toggleScheme:disabled {
+    opacity: 0.55;
+    cursor: default;
+    box-shadow: none;
+}
+#toggleScheme svg {
+    display: none;
+    width: 21px;
+    height: 21px;
+    fill: var(--blue);
+}
+#toggleScheme .sun {
+    fill: #ffdd55;
+}
+#toggleScheme .system {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.8;
+}
+#toggleScheme[value="dark"] .moon,
+#toggleScheme[value="light"] .sun,
+#toggleScheme[value="system"] .system {
+    display: block;
+}
+.brand,
+.brand h1 {
+    font-size: 24px;
+}
+.brand span {
+    margin-left: 2px;
+}
+.brand span::after {
+    width: 76%;
+    left: 12%;
+}
+.sheet {
+    padding: 10px 10px 14px;
+    box-shadow: 0 3px var(--shadow);
+    border-radius: 18px;
+}
+.example {
+    position: relative;
+    height: 122px;
+    border-radius: 10px;
+    overflow: hidden;
+    --bilirefill-level: 60%;
+    --bilirefill-width: var(--bilirefill-level);
+}
+.caption {
+    position: absolute;
+    bottom: 9px;
+    left: 9px;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    background: #ffffffeb;
+}
+button {
+    font: inherit;
+    cursor: pointer;
+}
+.theme,
+label,
+a,
+#openAbout {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 750;
+}
+label,
+a {
+    cursor: pointer;
+}
+.theme,
+label {
+    margin: 12px 5px 0;
+    justify-content: space-between;
+}
+.theme {
+    gap: 4px;
+    white-space: nowrap;
+}
+.theme span {
+    margin-right: auto;
+}
+.theme button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 5px;
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    color: var(--ink);
+    background: var(--surface);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.theme button::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #253042;
+    box-shadow: 0 0 0 1px #ffffff90;
+}
+.theme button[value="strawberry"]::before {
+    background: #ff5089;
+}
+.theme button[value="sky-soda"]::before {
+    background: #50daff;
+}
+.theme button:hover {
+    background: var(--soft);
+}
+.theme button[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--soft);
+}
+.theme button[value="strawberry"][aria-pressed="true"] {
+    border-color: #ff5089;
+    background: light-dark(#fff0f5, #542744);
+}
+.theme button[value="sky-soda"][aria-pressed="true"] {
+    border-color: #50daff;
+    background: light-dark(#e3faff, #123f59);
+}
+input {
+    appearance: none;
+    margin: 0;
+    background: light-dark(#c9d9eb, #455979);
+    width: 46px;
+    height: 26px;
+    border: 2px solid var(--edge);
+    border-radius: 24px;
+    cursor: pointer;
+}
+input::before {
+    content: "";
+    display: block;
+    margin: 1px;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--navy);
+    background: white;
+    border-radius: 50%;
+}
+input:checked {
+    background: #ff689e;
+    border-color: light-dark(var(--navy), var(--pink));
+}
+input:checked::before {
+    transform: translateX(20px);
+}
+input:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+@media (prefers-reduced-motion: no-preference) {
+    input::before {
+        transition: transform 0.16s ease-out;
+    }
+}
+#hint {
+    margin: 4px 5px 0;
+    font-size: 13px;
+}
+body > a,
+#openAbout {
+    color: var(--ink);
+    margin-top: 10px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 14px;
+}
+#openAbout {
+    width: 100%;
+    border: 0;
+    background: transparent;
+}
+a + a,
+#openAbout {
+    margin-top: 2px;
+}
+a:hover,
+#openAbout:hover {
+    background: var(--soft);
+}
+body > :is(a, #openAbout) svg:first-child {
+    width: 22px;
+    height: 22px;
+    color: var(--navy);
+    fill: var(--blue);
+}
+body > :is(a, #openAbout) svg:last-child {
+    margin-left: auto;
+    width: 17px;
+    height: 17px;
+}
+@media (forced-colors: active) {
+    input {
+        appearance: auto;
+    }
+    input::before {
+        display: none;
+    }
+}
+
+section {
+    border-top: 1px solid var(--line);
+    margin: 10px 5px 0;
+}
+section label {
+    margin: 9px 0 0;
+}
+#creatorOptions {
+    border-left: 2px solid var(--line);
+    padding-left: 12px;
+    font-size: 14px;
+}
+#creatorOptions label {
+    font-weight: 600;
+    margin-top: 7px;
+}
+select {
+    border: 1px solid var(--edge);
+    border-radius: 9px;
+    color: var(--ink);
+    background: var(--soft);
+    padding: 2px 6px;
+    font: inherit;
+    cursor: pointer;
+}
+
+#about {
+    width: 302px;
+    max-width: calc(100% - 28px);
+    max-height: calc(100% - 24px);
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: transparent;
+    color: var(--ink);
+    box-shadow: 0 3px var(--shadow);
+    text-align: center;
+}
+#about::backdrop {
+    background: #071b3e80;
+    backdrop-filter: blur(4px);
+}
+#about .sheet {
+    padding: 0 18px 12px;
+    box-shadow: none;
+}
+#about .coast {
+    margin: 0 -18px;
+    height: 100px;
+    border-radius: 16px 16px 0 0;
+    padding: 9px;
+}
+#about .coast button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-left: auto;
+    padding: 0;
+    color: var(--ink);
+    background: var(--surface);
+    border: 2px solid var(--edge);
+    border-radius: 50%;
+}
+#about .coast button:hover {
+    background: var(--soft);
+}
+#about img {
+    display: block;
+    margin: -37px auto 4px;
+    border-radius: 50%;
+    background: var(--surface);
+    padding: 5px;
+    transform: rotate(-7deg);
+}
+#about h2 {
+    font-size: 21px;
+    margin-bottom: 4px;
+}
+#about h2 span {
+    font: italic 800 16px system-ui;
+    border-bottom: 3px solid var(--blue);
+}
+#about p {
+    font-size: 13px;
+}
+#about dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 5px;
+    margin: 12px 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    text-align: left;
+}
+#about dd {
+    font-weight: 700;
+    text-align: right;
+    user-select: text;
+}
+#repository {
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px;
+    border-radius: 12px;
+    border: 2px solid var(--navy);
+    box-shadow: 0 3px var(--shadow);
+    color: var(--navy);
+    background: var(--blue);
+    text-decoration: none;
+}
+#repository:hover {
+    background: #8be4ff;
+}
+#repository svg:last-child {
+    width: 16px;
+}

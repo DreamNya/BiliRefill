@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <title>WebDAV 自动备份 · 哔哩续杯（BiliRefill）</title>
+        <script src="scheme-init.js"></script>
+        <link rel="stylesheet" href="webdav.css" />
+        <script src="webdav.js" defer></script>
+    </head>
+    <body>
+        <header>
+            <div class="brand"><b>哔哩续杯</b><span>BiliRefill</span></div>
+            <a class="local" href="transfer.html">← 备份与恢复</a>
+        </header>
+        <main>
+            <div class="coast hero sheet">
+                <h1>
+                    WebDAV 自动备份<svg viewBox="0 0 48 48" aria-hidden="true">
+                        <path
+                            fill="#ffdd55"
+                            stroke="#112f59"
+                            stroke-width="3"
+                            d="M19 10Q22 25 34 26Q22 29 19 43Q17 30 4 27Q17 24 19 10Z" />
+                        <path
+                            fill="#ff8db8"
+                            stroke="#112f59"
+                            stroke-width="2.5"
+                            d="M37 2Q38 9 45 11Q38 12 37 20Q36 12 29 11Q36 9 37 2Z" />
+                    </svg>
+                </h1>
+                <p>将观看历史、UP 主偏好和扩展设置备份到 WebDAV</p>
+            </div>
+            <section class="sheet" id="overview">
+                <h2>
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                        <path fill="#71e1ff" d="M12 38a9 9 0 0 1 0-18 13 13 0 0 1 25-1 10 10 0 0 1-1 19Z" />
+                        <path d="m17 26 5 5 10-11" />
+                        <path stroke="#ff689e" stroke-width="3" d="M40 3v8m-4-4h8" /></svg
+                    >备份状态 <span id="badge">未配置</span>
+                </h2>
+
+                <dl id="stats">
+                    <div>
+                        <dt>上次成功</dt>
+                        <dd id="success">—</dd>
+                    </div>
+                    <div>
+                        <dt>下次到期</dt>
+                        <dd id="next">—</dd>
+                    </div>
+                </dl>
+                <p id="current-device"></p>
+                <p id="state"></p>
+                <div class="actions">
+                    <button class="primary" hidden id="now">立即备份</button>
+                    <button class="primary" hidden id="enable-write">允许写入此目录</button>
+                </div>
+            </section>
+            <div id="feedback"><p role="status" aria-live="polite"></p></div>
+            <p id="permission-warning" class="privacy" role="alert" hidden>
+                未能撤销服务器访问权限，请在浏览器扩展管理页检查站点访问权限。
+            </p>
+            <details class="sheet" id="config" open>
+                <summary>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="7" rx="2" />
+                        <rect x="3" y="13" width="18" height="7" rx="2" />
+                        <path d="M7 7h2m-2 9h2" /></svg
+                    >服务器配置<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </summary>
+                <div class="inside">
+                    <p>
+                        请填写已存在的 HTTPS
+                        目录、用户名和应用密码，输入新设备名（或先点击「测试连接」从下拉列表选择已有设备），最后点击「保存配置」。
+                    </p>
+                    <div class="fields">
+                        <label class="wide"
+                            >WebDAV 目录地址<input
+                                type="url"
+                                id="address"
+                                placeholder="https://nas.example.com/dav/"
+                                maxlength="2048"
+                                autocomplete="off"
+                        /></label>
+                        <label>用户名<input id="user" maxlength="256" autocomplete="off" /></label>
+                        <label
+                            >应用密码<input
+                                id="password"
+                                type="password"
+                                maxlength="2048"
+                                autocomplete="off"
+                                placeholder="建议使用专用应用密码"
+                        /></label>
+                        <label class="wide"
+                            >备份设备<input
+                                id="device"
+                                list="devices"
+                                maxlength="32"
+                                autocomplete="off"
+                                placeholder="例如 家用电脑"
+                                required
+                        /></label>
+                        <datalist id="devices"></datalist>
+                    </div>
+                    <p>
+                        设备名可用中文、字母、数字、下划线和短横线。每台设备请使用不同名称，保存后仅访问所选设备的备份。更换设备请先断开配置。
+                    </p>
+                    <label class="toggle"><input type="checkbox" id="remember" />在本机记住应用密码</label>
+                    <p class="privacy">
+                        勾选后，应用密码会加密保存在本机，浏览器重启后可继续自动备份。未勾选时，重启后需重新输入并保存。
+                    </p>
+                    <div class="fields">
+                        <div>
+                            <label
+                                >自动备份间隔（天）<input
+                                    id="interval-days"
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    required
+                                    aria-describedby="interval-hint"
+                            /></label>
+                            <p id="interval-hint">填 0 关闭自动备份，填 1 每天备份一次。</p>
+                        </div>
+                        <div>
+                            <label
+                                >保留备份数量（个）<input
+                                    id="keep-count"
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    required
+                                    aria-describedby="keep-hint"
+                            /></label>
+                            <p id="keep-hint">填 0 关闭自动清理。备份成功后才会清理超出数量的旧备份。</p>
+                        </div>
+                    </div>
+                    <p>远程服务器空间不足可能导致自动备份失败，请根据实际情况控制备份数量。</p>
+                    <p>
+                        首次绑定已有文件的设备目录时默认处于只读保护（仅允许查看和下载）。保存后如需本机继续备份到此目录，请在上方「备份状态」点击「允许写入此目录」并确认；允许写入后，旧备份也会按保留数量清理。
+                    </p>
+                    <p>可写目录开启自动备份后立即检查。服务器可读取观看历史、UP 主偏好和扩展设置。备份不含 WebDAV 配置和凭据。</p>
+                    <div class="actions">
+                        <button id="test">测试连接</button>
+                        <button class="primary" id="save">保存配置</button>
+                        <button id="forget" hidden>断开并清除凭据</button>
+                    </div>
+                </div>
+            </details>
+            <section class="sheet" id="history">
+                <h2>历史备份</h2>
+                <p>记录数包含观看历史和 UP 主偏好。下载完整 JSON.GZ 后，在迁移工具中选择文件、预检并确认导入。</p>
+                <div class="actions">
+                    <button hidden id="refresh">刷新列表</button>
+                    <a class="primary" href="transfer.html">前往导入</a>
+                </div>
+                <div id="versions"></div>
+            </section>
+        </main>
+    </body>
+</html>

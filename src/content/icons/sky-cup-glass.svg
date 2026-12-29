@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 75 1222 1104.5">
+    <defs>
+        <linearGradient id="glass" x2=".13" y2="1">
+            <stop stop-color="#a9d6ff"/>
+            <stop offset=".45" stop-color="#c8e4fd"/>
+            <stop offset="1" stop-color="#afdeff"/>
+        </linearGradient>
+        <linearGradient id="submerged" x2="0" y2="1">
+            <stop stop-color="#009eff" stop-opacity=".8"/>
+            <stop offset="1" stop-color="#50DAFF" stop-opacity="0"/>
+        </linearGradient>
+    </defs>
+    <path fill="url(#glass)" d="M30 75H1252V1180H30Z"/>
+    <!-- 吸管在杯沿处折射，向水下渐隐。 -->
+    <path fill="url(#submerged)" d="M298 460L429 470L492 757L359 737Z"/>
+    <path fill="white" opacity=".45" d="M309 463L335 467L320 481Z
+        M342 552L411 485L425 546L358 614Z"/>
+    <path fill="#50DAFF" opacity=".45" d="M321 498L351 471L406 475L340 549Z"/>
+    <path fill="white" d="M178 548C198 437 276 451 258 501Q246 530 237 570
+        C227 611 166 599 178 548Z
+        M861 493C857 455 917 452 921 537C924 581 873 582 870 545Q867 515 861 493Z"/>
+</svg>

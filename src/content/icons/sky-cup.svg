@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 75 1222 1104.5">
+    <defs>
+        <linearGradient id="ink" x2=".3" y2="1">
+            <stop stop-color="#002e67"/>
+            <stop offset=".55" stop-color="#012f69"/>
+            <stop offset="1" stop-color="#00285f"/>
+        </linearGradient>
+        <linearGradient id="wall" x2=".1" y2="1">
+            <stop stop-color="#fff"/>
+            <stop offset=".24" stop-color="#e4f3ff"/>
+            <stop offset=".58" stop-color="#d9eeff"/>
+            <stop offset="1" stop-color="#f3faff"/>
+        </linearGradient>
+        <linearGradient id="edge">
+            <stop stop-color="#afdcfc"/>
+            <stop offset=".4" stop-color="#f8fbff"/>
+            <stop offset=".8" stop-color="#c1e4ff"/>
+            <stop offset="1" stop-color="#98d1ff"/>
+        </linearGradient>
+        <radialGradient id="handle" cx=".4" cy=".5" r=".65">
+            <stop stop-color="#89bff7"/>
+            <stop offset=".8" stop-color="#cce7ff"/>
+            <stop offset="1" stop-color="#8bcaff"/>
+        </radialGradient>
+        <linearGradient id="opening" x2=".95" y2=".1">
+            <stop stop-color="#93c7f2"/>
+            <stop offset=".4" stop-color="#c6dffa"/>
+            <stop offset=".8" stop-color="#dceaff"/>
+            <stop offset="1" stop-color="#91c4f8"/>
+        </linearGradient>
+        <linearGradient id="blue" x1=".5" y1="0" x2=".29" y2=".49">
+            <stop stop-color="#71e1ff"/>
+            <stop offset=".34" stop-color="#11acff"/>
+            <stop offset=".67" stop-color="#0088f8"/>
+            <stop offset="1" stop-color="#00b3ff"/>
+        </linearGradient>
+        <linearGradient id="peel" x2=".35" y2="1">
+            <stop stop-color="#fff477"/>
+            <stop offset=".2" stop-color="#ffda00"/>
+            <stop offset="1" stop-color="#ffc900"/>
+        </linearGradient>
+        <linearGradient id="juice" x2=".25" y2="1">
+            <stop stop-color="#ffe025"/>
+            <stop offset="1" stop-color="#ffcd00"/>
+        </linearGradient>
+        <clipPath id="straw">
+            <path d="M311 439C290 379 268 305 251 286C223 259 172 260 125 249
+                C52 231 96 129 179 144C335 164 345 252 385 380L403 450Z"/>
+        </clipPath>
+        <clipPath id="slice">
+            <path d="M598 120H1000V398Q909 437 848 427L817 372L842 430Q760 442 598 448Z"/>
+        </clipPath>
+        <clipPath id="lip">
+            <path d="M817 372L882 490H982V360Z"/>
+        </clipPath>
+        <g id="lemon">
+            <path fill="url(#ink)" d="M620 297C639 214 724 136 814 139C930 136 1024 267 971 397
+                Q940 460 863 486L646 445Q598 377 620 297Z"/>
+            <g transform="translate(802 314) scale(.885) translate(-802 -314)">
+                <path fill="url(#peel)" d="M669 444C569 335 684 153 814 159
+                    C925 160 1011 297 942 407Q886 480 805 471Z"/>
+                <path fill="#fffdf7" d="M683 439C598 341 693 179 811 185
+                    C927 190 990 339 892 430Q860 459 763 464Z"/>
+                <g fill="url(#juice)" stroke="url(#juice)" stroke-width="4" stroke-linejoin="round">
+                    <path d="M755 243C730 191 866 192 844 234L799 308Q791 322 785 306Z"/>
+                    <path d="M807 318L852 247C879 202 949 287 905 317L817 332Q799 335 807 318Z"/>
+                    <path d="M821 344L901 330C942 326 909 408 864 420Q850 424 843 414L810 361Q800 346 821 344Z"/>
+                    <path d="M735 420L777 363Q788 349 798 366L833 424Q839 445 792 452C757 458 716 449 735 420Z"/>
+                    <path d="M683 331L761 341Q782 344 766 361L722 411C697 446 638 331 683 331Z"/>
+                    <path d="M689 319C646 313 718 200 742 247L776 318Q782 334 762 330Z"/>
+                </g>
+                <path fill="#fff6a6" d="M769 230C774 213 806 211 786 234C774 248 765 242 769 230Z
+                    M702 269C721 240 740 252 720 270C704 288 696 278 702 269Z
+                    M690 342C738 345 699 356 693 359C674 366 674 342 690 342Z
+                    M866 252C879 238 901 282 890 277C879 268 857 266 866 252Z
+                    M889 276C905 276 903 301 893 289Z
+                    M899 351C908 333 918 359 900 379C879 395 892 367 899 351Z"/>
+            </g>
+        </g>
+        <!-- 三层玻璃共用同一个内缘，避免反复抗锯齿产生暗边。 -->
+        <clipPath id="frame">
+            <path clip-rule="evenodd" d="M30 75H1252V1180H30Z
+                M198 432C167 472 150 564 149 680
+                C144 836 169 960 244 1011C295 1050 427 1064 559 1064
+                C705 1061 808 1060 864 1026C954 975 962 747 954 631
+                Q950 498 920 432Q560 486 198 432Z"/>
+        </clipPath>
+    </defs>
+
+    <!-- 白底由外层遮罩裁成贴纸边，杯把内侧也垫白，只有杯中露出汽水。 -->
+    <g clip-path="url(#frame)">
+        <path fill="white" d="M30 75H1252V1180H30Z"/>
+        <path fill="url(#ink)" fill-rule="evenodd" d="M251 335C144 367 85 500 80 738
+            C78 895 124 1037 231 1090C299 1127 398 1132 544 1132
+            C680 1131 796 1127 861 1100C929 1072 967 1020 988 958
+            C1123 970 1213 853 1216 699C1215 556 1137 451 1006 475
+            C996 440 986 416 971 397
+            C916 313 735 296 620 297C534 295 444 300 385 309Q303 319 251 335Z
+            M1028 796C1060 798 1076 744 1074 700
+            C1075 658 1056 626 1031 642C1034 689 1032 749 1028 796Z"/>
+        <path fill="url(#wall)" transform="translate(552 720) scale(.955 .948) translate(-552 -720)"
+            d="M257 352C150 379 105 552 104 738
+            C101 925 167 1038 255 1076C322 1104 412 1110 545 1110
+            C725 1107 822 1103 878 1065C976 1008 1000 858 1001 687
+            C1000 589 997 473 946 402C896 339 765 314 616 315C561 312 450 315 389 326Q305 335 257 352Z"/>
+        <path fill="url(#edge)" transform="translate(552 720) scale(.968 .962) translate(-552 -720)"
+            d="M187 423C143 470 119 622 120 741
+            C119 881 153 983 222 1038C287 1090 437 1102 562 1100
+            C769 1099 844 1088 903 1029C971 960 992 779 983 614
+            Q975 463 940 430Q566 486 187 423Z"/>
+    </g>
+    <path fill="#a6d6ff" opacity=".5" transform="translate(552 720) scale(.975 .97) translate(-552 -720)"
+        d="M138 680C132 840 158 968 235 1020
+        C288 1060 424 1074 559 1074C709 1071 814 1070 872 1035
+        C830 1087 625 1100 419 1081C220 1063 112 1026 138 680Z"/>
+    <path fill="white" opacity=".7" transform="translate(552 720) scale(.955 .948) translate(-552 -720)"
+        d="M112 731C101 548 160 389 252 359
+        C164 407 119 533 112 731Z"/>
+    <g transform="translate(968 712) scale(.91) translate(-968 -712)">
+        <path fill="url(#wall)" d="M988 509C1093 456 1197 550 1193 698
+            C1194 838 1100 965 973 930Q985 890 991 847
+            C1065 859 1124 802 1125 700C1124 608 1064 570 999 600Q996 548 988 509Z"/>
+        <path fill="url(#handle)" d="M989 518C1093 474 1185 556 1181 697
+            C1177 829 1092 944 977 923L989 859
+            C1080 880 1134 789 1135 701C1135 610 1080 555 998 586Z"/>
+        <path fill="#65b1ef" opacity=".36" d="M989 509Q1018 557 1016 594L999 600Z
+            M991 847L1010 849Q1003 908 989 935L973 930Z"/>
+        <path fill="white" opacity=".55" d="M1020 529C1055 520 1094 535 1113 560
+            Q1059 551 1020 551C1003 551 1006 532 1020 529Z"/>
+        <path fill="white" d="M1063 530C1078 507 1159 565 1146 591Q1139 604 1125 589
+            Q1100 564 1071 552Q1054 544 1063 530Z
+            M1159 624C1154 609 1169 609 1173 627C1178 646 1162 647 1159 624Z
+            M1065 863Q1094 846 1109 827C1124 812 1139 831 1122 851
+            C1072 918 1040 878 1065 863Z"/>
+    </g>
+    <!-- 杯口后缘。 -->
+    <path fill="url(#opening)" stroke="#80bdee" stroke-width="16"
+        d="M226 403C244 340 848 324 910 402C900 459 258 475 226 403Z"/>
+    <path fill="url(#ink)" d="M251 335C227 283 224 283 126 273
+        C24 247 64 118 175 122C314 137 360 207 385 309Q402 361 424 450L289 436Z"/>
+    <g clip-path="url(#straw)">
+        <path fill="url(#blue)" d="M80 140H410V451H80Z"/>
+        <path fill="white" d="M142 261Q180 195 261 149L304 178Q231 232 203 274Z
+            M246 307Q298 243 344 214L361 279L273 368Z
+            M294 421L382 332L394 392L340 455H305Z
+            M129 179C137 161 200 163 195 181C191 193 176 187 146 192Q124 193 129 179Z"/>
+        <path fill="none" stroke="url(#ink)" stroke-width="34"
+            d="M311 439C290 379 268 305 251 286C223 259 172 260 125 249
+            C52 231 96 129 179 144C335 164 345 252 385 380L403 450"/>
+    </g>
+    <use href="#lemon" clip-path="url(#slice)"/>
+    <!-- 前缘压住吸管和柠檬片。 -->
+    <path fill="none" stroke="#e9f5ff" stroke-width="26" stroke-linecap="round"
+        d="M222 419C242 482 898 474 914 417"/>
+    <path fill="none" stroke="white" stroke-width="10" stroke-linecap="round"
+        d="M222 422C264 473 854 473 912 424"/>
+    <path fill="none" stroke="#39a0eb" stroke-width="13" stroke-linecap="round"
+        d="M225 402C225 474 904 460 912 403M209 426C240 501 902 487 924 429"/>
+    <!-- 同一片柠檬跨过杯沿，只有切口右侧在前景。 -->
+    <use href="#lemon" clip-path="url(#lip)"/>
+    <path fill="url(#ink)" d="M842 426Q849 419 863 421L895 473L876 483Z"/>
+    <!-- 杯壁与杯底的高光。 -->
+    <path fill="white" opacity=".09" d="M243 487L298 490L447 1053L392 1048Z"/>
+    <path fill="white" opacity=".25" d="M652 1030C820 1008 843 994 900 835
+        C918 787 958 797 943 851C896 1035 864 1049 651 1058C619 1059 622 1035 652 1030Z"/>
+    <g fill="white">
+        <path d="M178 801C167 626 260 662 248 716Q240 761 242 805
+            C244 861 183 867 178 801Z"/>
+        <ellipse cx="217" cy="895" rx="19" ry="21"/>
+        <path d="M813 1010C824 1000 850 990 860 981C876 968 890 989 865 1008
+            C826 1042 797 1027 813 1010Z"/>
+        <ellipse cx="890" cy="960" rx="8" ry="12" transform="rotate(36 890 960)"/>
+        <ellipse cx="341" cy="1069" rx="28" ry="10" transform="rotate(8 341 1069)"/>
+        <ellipse cx="773" cy="1068" rx="20" ry="8" transform="rotate(-10 773 1068)"/>
+    </g>
+    <!-- 播放键固定在杯身中央，只有下层的汽水随进度移动。 -->
+    <g transform="translate(570 750.5) scale(7.05) translate(-148 -762)">
+        <path fill="url(#ink)" d="M123 746C123 735.5 132 732 140 736.5L167.5 753
+            C175 757.5 175.5 767 167.5 772L139 787.5C131 792 123 787.5 123 778.5Z"/>
+        <path fill="white" d="M130 746Q130 739.5 136 742.5L163 758.5Q169.5 762.5 163 766L136 781.5Q130 784.5 130 777Z"/>
+    </g>
+</svg>

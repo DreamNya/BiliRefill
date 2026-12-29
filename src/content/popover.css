@@ -1,0 +1,33 @@
+.bilirefill-tooltip,
+.bilirefill-details {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    box-sizing: border-box;
+    max-width: calc(100% - 16px);
+    color-scheme: light dark;
+    font:
+        400 13px/1.5 system-ui,
+        sans-serif;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    letter-spacing: normal;
+    background: var(--bg1, light-dark(#fff, #1f2734));
+    color: var(--text1, light-dark(#242f40, #e9f0fa));
+    border: 1px solid var(--line_regular, light-dark(#e8ecf2, #394250));
+    box-shadow: 0 5px 22px rgb(10 25 48 / 16%);
+}
+.bilirefill-tooltip {
+    width: max-content;
+    max-width: min(360px, 100% - 16px);
+    max-height: var(--bilirefill-room, 100vh);
+    padding: 6px 10px;
+    border-radius: 8px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    pointer-events: none;
+    user-select: none;
+}

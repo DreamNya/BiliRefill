@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#09265b" stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+        <path id="cup" d="M1 8.8Q1 4.2 3.2 3.8Q6.5 3.3 9.8 3.8Q12 4.2 12 8.8Q12 13.3 10.3 14.2Q9.4 14.8 6.5 14.8T2.7 14.2Q1 13.3 1 8.8Z"/>
+        <path id="handle" d="M11.7 6.1C16.4 5.1 16.3 12.3 11.4 12.3"/>
+        <path id="antenna" d="M3.7 1.1 5.2 3.6M9.3 1.1 7.8 3.6"/>
+    </defs>
+    <!-- 浅色细边在深色工具栏上勾出轮廓。 -->
+    <g stroke="white">
+        <use href="#handle" stroke-width="2.65"/>
+        <use href="#cup" stroke-width="2.45"/>
+        <use href="#antenna" stroke-width="2.6"/>
+    </g>
+    <use href="#handle" stroke-width="1.4"/>
+    <use href="#antenna" stroke-width="1.55"/>
+    <use href="#cup" fill="#effaff" stroke="none"/>
+    <path d="M1.2 7Q3 6.3 5.4 6.8T9.5 6.8L11.9 6.7V10Q11.9 14.8 8.3 14.8H5Q1.2 14.8 1.2 10Z" fill="#21c5fa" stroke="none"/>
+    <path d="M1.6 6.8C4.5 5.7 5.5 7.5 8.5 6.5" stroke="white" stroke-width="1.95"/>
+    <path d="M1.6 6.5C4.5 5.4 5.5 7.2 8.5 6.2" stroke="#ff387c" stroke-width="1.35"/>
+    <circle cx="8.5" cy="6.2" r="1.27" fill="#ff387c" stroke="none"/>
+    <use href="#cup" stroke-width="1.4"/>
+    <path d="M4.85 8.5V12.65L9.05 10.57Z" fill="white" stroke-width="1.75" paint-order="stroke"/>
+</svg>

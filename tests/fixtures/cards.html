@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>列表结构样本</title>
+        <style>
+            #app {
+                display: grid;
+                grid-template-columns: repeat(4, 220px);
+                gap: 12px;
+            }
+            a,
+            picture,
+            img,
+            .cover,
+            .bili-dyn-card-video__cover,
+            .bpx-player-ending-related-item-img {
+                display: block;
+                width: 200px;
+                height: 110px;
+                background: #ddd;
+            }
+            .video-awesome-img,
+            .video-awesome-img img {
+                width: 80px;
+                height: 45px;
+            }
+            .bili-video-card__image--wrap,
+            div.bili-video-card__cover {
+                position: relative;
+                width: 200px;
+            }
+            .v-inline-player,
+            .bili-card-inline-player {
+                display: none;
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+                background: black;
+            }
+            .bili-card-inline-player {
+                z-index: 100;
+            }
+            .bili-video-card__image--wrap:hover .v-inline-player,
+            .bili-video-card__cover:hover .bili-card-inline-player {
+                display: block;
+            }
+            .bili-watch-later--wrap,
+            .bili-card-watch-later {
+                position: absolute;
+                top: 6px;
+                right: 6px;
+                z-index: 9;
+                width: 28px;
+                height: 28px;
+            }
+            .bili-card-watch-later {
+                z-index: 200;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="app">
+            <div class="bili-video-card__wrap">
+                <a class="bili-video-card__image--link" href="//www.bilibili.com/video/BV1xx411c7mD/">
+                    <div class="bili-video-card__image--wrap">
+                        <button class="bili-watch-later--wrap" aria-label="稍后播放"></button>
+                        <div class="thumbnail">
+                            <picture class="bili-video-card__cover"><img alt="首页" /></picture>
+                        </div>
+                        <div class="v-inline-player"></div>
+                    </div>
+                </a>
+            </div>
+            <div class="bili-video-card__cover">
+                <a class="bili-cover-card" href="//www.bilibili.com/video/BV1xx411c7mD/"
+                    ><div class="bili-cover-card__thumbnail"><img alt="空间及分区" /></div
+                ></a>
+                <div class="bili-card-inline-player"></div>
+                <button class="bili-card-watch-later" aria-label="稍后播放"></button>
+            </div>
+            <a class="video-awesome-img" href="//www.bilibili.com/video/BV1xx411c7mD/?p=2"
+                ><div class="b-img"><img alt="侧栏" /></div
+            ></a>
+            <a class="bili-dyn-card-video" href="//www.bilibili.com/video/BV1xx411c7mD/"
+                ><div class="bili-dyn-card-video__cover"></div
+            ></a>
+            <div class="history-record">
+                <a href="//www.bilibili.com/video/BV1xx411c7mD/?t=45"><img alt="历史" /></a>
+            </div>
+            <a class="watchlater" href="//www.bilibili.com/list/watchlater?bvid=BV1xx411c7mD&amp;p=2"><img alt="稍后再看" /></a>
+            <div class="action-list-item-wrap" data-key="BV1xx411c7mD">
+                <div class="action-list-item">
+                    <div class="cover"><img alt="播放列表" /></div>
+                </div>
+            </div>
+            <a class="rcmd-cover" href="//www.bilibili.com/video/BV1xx411c7mD"
+                ><div class="rcmd-cover-img b-img"><img alt="列表推荐" /></div
+            ></a>
+            <a class="bpx-player-ending-related-item" href="//www.bilibili.com/video/BV1xx411c7mD/"
+                ><div class="bpx-player-ending-related-item-img"></div
+            ></a>
+            <div class="bpx-player-ending-related-item" data-bvid="BV1xx411c7mD">
+                <div class="bpx-player-ending-related-item-img"></div>
+            </div>
+            <div class="unidentified">
+                <div class="bpx-player-ending-related-item"><div class="bpx-player-ending-related-item-img"></div></div>
+                <a href="//www.bilibili.com/video/av123"><img alt="无 BV" /></a>
+                <a href="//www.bilibili.com/video/BV1xx411c7mD/?p=10"><img alt="P10" /></a>
+                <a href="//www.bilibili.com/video/BV1xx411c7mD/?p=1"><img alt="P1" /></a>
+                <a href="//www.bilibili.com/video/BV1xx411c7mD/"
+                    ><span class="b-avatar"><img alt="头像" /></span
+                ></a>
+                <a href="//www.bilibili.com/video/BV1xx411c7mD/">仅标题</a>
+            </div>
+        </div>
+    </body>
+</html>

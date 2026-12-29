@@ -1,0 +1,125 @@
+@import "../shared/tools.css";
+.choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+    margin: var(--gap) 0;
+}
+.choices section {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+}
+.import .illustration {
+    transform: rotate(6deg);
+}
+.choices p {
+    line-height: 1.85;
+    margin-bottom: 7px;
+}
+.choices .primary {
+    margin-top: auto;
+}
+.picker {
+    position: relative;
+    background: var(--pink);
+}
+.picker input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+input::file-selector-button {
+    cursor: pointer;
+}
+.picker:has(:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+}
+.picker input:disabled {
+    cursor: wait;
+}
+.notice {
+    margin: 20px 8px 0;
+    text-align: center;
+    font-size: 14px;
+}
+#preview {
+    margin-bottom: var(--gap);
+}
+#scope:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    min-width: 0;
+    margin: 0 0 14px;
+    padding: 4px 16px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    font-weight: 700;
+}
+#scope label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    cursor: pointer;
+}
+#scope input {
+    margin: 0;
+    width: 18px;
+    height: 18px;
+    accent-color: #0879af;
+    cursor: inherit;
+}
+#scope label:has(:disabled) {
+    color: var(--muted);
+    cursor: default;
+}
+#filename {
+    font-weight: 700;
+    color: var(--ink);
+    margin: 10px 0 2px;
+}
+.dav {
+    margin-bottom: var(--gap);
+}
+.dav p {
+    margin-top: 10px;
+}
+.dav a {
+    margin-left: auto;
+}
+details + details {
+    margin-top: var(--gap);
+}
+@media (max-width: 740px) {
+    .choices {
+        grid-template-columns: 1fr;
+    }
+    .choices section {
+        gap: 12px;
+    }
+}
+#parts:empty {
+    display: none;
+}
+#parts {
+    margin-bottom: var(--gap);
+}
+#parts p {
+    width: 100%;
+}
+@media (max-width: 520px) {
+    .dav a {
+        width: 100%;
+    }
+    .local {
+        max-width: 42%;
+    }
+}

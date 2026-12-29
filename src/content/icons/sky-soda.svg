@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1222 -1104.5 2444 2209">
+    <defs>
+        <linearGradient id="water" gradientUnits="userSpaceOnUse" x2="0" y1="-35" y2="496">
+            <stop stop-color="#50DAFF"/>
+            <stop offset=".13" stop-color="#00c9fd"/>
+            <stop offset=".76" stop-color="#009ffc"/>
+            <stop offset=".95" stop-color="#009efa"/>
+            <stop offset="1" stop-color="#00adff"/>
+        </linearGradient>
+        <radialGradient id="glow">
+            <stop stop-color="#50DAFF" stop-opacity=".48"/>
+            <stop offset="1" stop-color="#50DAFF" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="gold" x2="0" y2="1">
+            <stop stop-color="#ffdf00"/>
+            <stop offset="1" stop-color="#ffd000"/>
+        </linearGradient>
+        <linearGradient id="air" x2=".25" y2="1">
+            <stop stop-color="#85d6ff"/>
+            <stop offset=".65" stop-color="#50DAFF" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#c1f7ff"/>
+        </linearGradient>
+        <g id="bubble" fill="white">
+            <circle r="44" fill="url(#air)" stroke="white" stroke-width="6.5"/>
+            <ellipse cx="-14" cy="-19" rx="19" ry="10" transform="rotate(-42 -14 -19)"/>
+            <ellipse cx="20" cy="20" rx="10" ry="7" transform="rotate(-45 20 20)"/>
+        </g>
+        <g id="bead">
+            <circle r="11" fill="url(#air)" stroke="white" stroke-width="5"/>
+            <circle cx="-4" cy="-5" r="4" fill="white"/>
+        </g>
+        <!-- 黄色圆点为原点。左右多留一个波峰，水位移动时覆盖整个杯身。 -->
+        <path id="progress" d="M-970 0C-736 -64 -654 142 -493 47C-405 -9 -290 -17 -188 0Q-64 27 0 0"/>
+        <linearGradient id="shallow" gradientUnits="userSpaceOnUse" x2="0" y1="-25" y2="220">
+            <stop stop-color="#50DAFF"/>
+            <stop offset=".4" stop-color="#00c9fd"/>
+            <stop offset="1" stop-color="#009ffc"/>
+        </linearGradient>
+        <linearGradient id="low-surface">
+            <stop offset=".5" stop-color="#ffd900"/>
+            <stop offset=".5" stop-color="#50DAFF"/>
+        </linearGradient>
+        <path id="low-wave" d="M-970 0C-710 48 -526 -62 -348 5S-117 28 0 0
+            C117 -28 170 40 292 4S446 -29 550 -5S826 -43 970 0V390H-970Z"/>
+        <g id="knob">
+            <circle r="55" fill="url(#gold)"/>
+            <circle r="31" fill="white"/>
+        </g>
+    </defs>
+    <!-- 低水位圆心 (0, -980)，常规水位圆心 (0, 0)。两行共用圆点和气泡。 -->
+    <g id="low" transform="translate(0 -980)">
+        <use href="#low-wave" fill="url(#shallow)" stroke="white" stroke-width="54"/>
+        <use href="#low-wave" fill="none" stroke="url(#low-surface)" stroke-width="32"/>
+        <use href="#knob"/>
+        <use href="#bead" x="92" y="89"/>
+        <use href="#bubble" transform="translate(275 91) scale(.49)"/>
+        <use href="#bubble" transform="translate(421 67) scale(.67)"/>
+    </g>
+    <path fill="url(#water)" d="M-970 0C-736 -64 -654 142 -493 47
+        C-405 -9 -290 -17 -188 0Q-64 27 0 0
+        C93 16 223 63 325 -6C428 -50 548 39 675 -1S865 26 970 0V850H-970Z"/>
+    <ellipse fill="url(#glow)" cx="-130" cy="435" rx="444" ry="59"/>
+    <path fill="none" stroke="#e5fcff" stroke-width="44"
+        d="M325 -6C428 -50 548 39 675 -1S865 26 970 0"/>
+    <path fill="none" stroke="#50DAFF" stroke-width="31" d="M325 -6C428 -50 548 39 675 -1S865 26 970 0"/>
+    <path fill="#e7fbff" d="M0 -12Q150 -77 335 -6Q258 72 0 18Z"/>
+    <path fill="#c9f9ff" d="M0 -9Q146 -70 333 -6Q227 60 0 10Z"/>
+    <path fill="#2ee2fa" d="M0 -8Q150 -70 305 -7Q213 43 0 0Z"/>
+    <g fill="none" stroke-linecap="round">
+        <use href="#progress" stroke="white" stroke-width="55"/>
+        <use href="#progress" stroke="#ffd900" stroke-width="33"/>
+    </g>
+    <use href="#knob"/>
+    <use href="#bubble" x="-326" y="287"/>
+    <use href="#bubble" transform="translate(-57 384) scale(.74)"/>
+    <use href="#bubble" transform="translate(111 301) scale(.58)"/>
+    <use href="#bubble" transform="translate(185 124) scale(.97)"/>
+    <use href="#bead" x="-352" y="369"/>
+    <use href="#bead" x="-289" y="174"/>
+    <use href="#bead" transform="translate(-239 351) scale(1.3)"/>
+    <use href="#bead" x="47" y="363"/>
+    <use href="#bead" x="123" y="195"/>
+    <use href="#bead" x="268" y="77"/>
+    <use href="#bubble" transform="translate(420 90) scale(.66)"/>
+</svg>

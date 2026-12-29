@@ -1,0 +1,50 @@
+{
+    "name": "bili-refill",
+    "version": "1.0.0",
+    "license": "GPL-3.0-only",
+    "private": true,
+    "description": "哔哩续杯（BiliRefill）是一款适用于 Chrome 和 Edge 的 MV3 浏览器扩展，基于本地 IndexedDB 持久记录 Bilibili 普通视频的观看历史、分 P 播放进度与 UP 主偏好，支持封面进度显示、一键续播、统计筛选、个性化主题与自动备份。",
+    "type": "module",
+    "scripts": {
+        "dev": "node scripts/build.mjs --dev --watch",
+        "build:dev": "node scripts/build.mjs --dev",
+        "check": "npm run typecheck && npm test && npm run lint && npm run format:check && npm run knip && npm run build:dev",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "test": "node scripts/test.mjs && npm run test:package",
+        "build:coverage": "node scripts/build.mjs --dev --coverage",
+        "bump": "node scripts/bump.mjs",
+        "package": "node scripts/build.mjs --package github",
+        "package:store": "node scripts/build.mjs --package store",
+        "test:package": "node --test tests/release.test.mjs",
+        "test:browser": "npm run build:dev && node --test tests/browser/history.test.mjs",
+        "test:coverage": "npm run build:coverage && node --test tests/browser/coverage.test.mjs",
+        "icons": "node scripts/icons.mjs",
+        "browser:install": "playwright-core install chromium --no-shell",
+        "policy:add": "powershell.exe -NoProfile -File scripts/extension-policy.ps1 -Action Add",
+        "policy:remove": "powershell.exe -NoProfile -File scripts/extension-policy.ps1 -Action Remove",
+        "knip": "knip",
+        "lint": "eslint .",
+        "typecheck": "tsc -b"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@jridgewell/trace-mapping": "^0.3.31",
+        "@types/chrome": "^0.3.10",
+        "@types/node": "^24.13.2",
+        "esbuild": "^0.28.2",
+        "eslint": "^10.17.0",
+        "fake-indexeddb": "^6.2.9",
+        "fflate": "^0.8.4",
+        "globals": "^17.15.1",
+        "istanbul-lib-instrument": "^6.0.3",
+        "knip": "^6.26.0",
+        "playwright-core": "^1.66.1",
+        "prettier": "3.9.10",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.79.0"
+    },
+    "allowScripts": {
+        "esbuild@0.28.2": true
+    }
+}

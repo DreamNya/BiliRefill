@@ -1,0 +1,70 @@
+name: 发布 GitHub 版扩展
+
+on:
+    push:
+        tags: ["v**"]
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        if: github.event.deleted == false
+        runs-on: ubuntu-latest
+        outputs:
+            commit: ${{ steps.main.outputs.commit }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - name: 检查标签对应的提交是否已进入 main
+              id: main
+              run: |
+                  if git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+                      echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+                  elif [[ $? == 1 ]]; then
+                      echo "标签指向的提交尚未进入 main，跳过发布。"
+                  else
+                      exit 1
+                  fi
+
+    release:
+        needs: check
+        if: needs.check.outputs.commit != ''
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ needs.check.outputs.commit }}
+                  persist-credentials: false
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+
+            - run: npm ci
+
+            - name: 构建 GitHub 版 ZIP 和签名 CRX
+              env:
+                  SIGNING_KEY: ${{ secrets.BILIREFILL_PEM }}
+              run: |
+                  : "${SIGNING_KEY:?请配置 BILIREFILL_PEM 仓库密钥}"
+                  BILIREFILL_PEM=$(mktemp "$RUNNER_TEMP/bilirefill.XXXXXXXX")
+                  trap 'rm -f -- "$BILIREFILL_PEM"' EXIT
+                  printf '%s\n' "$SIGNING_KEY" > "$BILIREFILL_PEM"
+                  unset SIGNING_KEY
+                  export BILIREFILL_PEM
+                  npm run package
+
+            - name: 创建 Release 并由 GitHub 生成更新说明
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  version=$(node -p "require('./package.json').version")
+                  base="dist/release/BiliRefill-$version"
+                  gh release create "$GITHUB_REF_NAME" "$base.zip" "$base.crx" \
+                      --verify-tag --generate-notes

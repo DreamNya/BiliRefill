@@ -1,0 +1,151 @@
+@import "../shared/tools.css";
+@media (prefers-reduced-motion: no-preference) {
+    :root {
+        scroll-behavior: smooth;
+    }
+}
+header a {
+    color: var(--ink);
+    text-decoration: none;
+}
+header a:hover {
+    text-decoration: underline;
+}
+main > .sheet {
+    margin-bottom: var(--gap);
+}
+h2 svg {
+    width: 44px;
+    height: 44px;
+    color: var(--navy);
+}
+h2 {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+#badge {
+    margin-left: auto;
+    border-radius: 99px;
+    background: var(--soft);
+    padding: 4px 14px;
+    font-size: 14px;
+}
+#badge.alert,
+.privacy {
+    color: var(--error);
+}
+p:not(:empty) {
+    margin-top: 10px;
+}
+.inside {
+    padding: 0 var(--pad) var(--pad);
+}
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+.wide {
+    grid-column: 1/-1;
+}
+label {
+    display: block;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+input:not([type="checkbox"]) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    background: var(--soft);
+    font: inherit;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 6px;
+    user-select: text;
+}
+.toggle {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 18px;
+    cursor: pointer;
+}
+input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    flex: none;
+    accent-color: #0879af;
+}
+dd {
+    font-size: 18px;
+}
+#stats {
+    grid-template-columns: 1fr 1fr;
+}
+#overview,
+#feedback {
+    scroll-margin-block: 20px;
+}
+#feedback p {
+    margin: 0;
+}
+#versions article {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    padding: 14px 0;
+}
+#versions p {
+    margin: 0 auto 0 0;
+}
+#versions .delete {
+    color: var(--error);
+    border-color: var(--error);
+}
+#versions {
+    max-height: 480px;
+    overflow: auto;
+    padding: 8px;
+}
+@media (max-width: 740px) {
+    #stats {
+        grid-template-columns: 1fr 1fr;
+    }
+    #stats div:nth-child(n) {
+        grid-column: auto;
+    }
+    .fields {
+        grid-template-columns: 1fr;
+    }
+    h1 {
+        font-size: clamp(17px, 5.5vw, 32px);
+    }
+}
+@media (max-width: 520px) {
+    #badge {
+        margin-left: 0;
+    }
+    dd {
+        font-size: 14px;
+    }
+    h2 svg {
+        width: 32px;
+        height: 32px;
+    }
+    header a {
+        white-space: nowrap;
+    }
+    .actions {
+        gap: 10px;
+    }
+    button {
+        font-size: 14px;
+        padding: 10px 12px;
+    }
+}

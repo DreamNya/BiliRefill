@@ -1,0 +1,17 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+    "entry": [
+        "src/content/main.ts",
+        "src/content/player-manifest.ts",
+        "src/content/popup.ts",
+        "src/content/scheme-init.ts",
+        "src/background/main.ts",
+        "src/transfer/main.ts",
+        "src/webdav/main.ts",
+        "src/history/main.ts",
+        "src/history/worker/main.ts",
+        "tests/unit/*.test.ts",
+        "tests/browser/*.test.mjs"
+    ],
+    "project": ["src/**/*.ts", "scripts/**/*.mjs", "tests/**/*.{ts,mjs}"]
+}

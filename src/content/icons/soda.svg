@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-260 -235 520 470">
+    <defs>
+        <linearGradient id="blue" x2=".28" y2="1">
+            <stop stop-color="#40c5fa"/>
+            <stop offset=".65" stop-color="#4acafa"/>
+            <stop offset="1" stop-color="#8bdfff"/>
+        </linearGradient>
+        <linearGradient id="pink" x2="0" y2="1">
+            <stop stop-color="#ff72a2"/>
+            <stop offset="1" stop-color="#ff508c"/>
+        </linearGradient>
+        <!-- 粉色进度线和浅蓝水面共用一条曲线，在圆点中心换色。 -->
+        <linearGradient id="surface">
+            <stop offset=".5" stop-color="#ff6097"/>
+            <stop offset=".5" stop-color="#8adfff"/>
+        </linearGradient>
+        <path id="wave" d="M-220 0c20 6 35 6 55 0s35 -6 55 0 35 6 55 0 35 -6 55 0
+            35 6 55 0 35 -6 55 0 35 6 55 0 35 -6 55 0V180H-220Z"/>
+    </defs>
+    <use href="#wave" fill="url(#blue)" stroke="white" stroke-width="18"/>
+    <use href="#wave" fill="none" stroke="url(#surface)" stroke-width="10"/>
+    <circle r="16.5" fill="url(#pink)"/>
+    <circle r="9.5" fill="white"/>
+    <g fill="#8eddff" stroke="white" stroke-width="2.5">
+        <circle cx="-52" cy="64" r="5.7"/>
+        <circle cx="-107" cy="98" r="10"/>
+        <circle cx="-11" cy="68" r="6.2"/>
+        <circle cx="-134" cy="72" r="3.4"/>
+        <circle cx="41" cy="53" r="3.6"/>
+    </g>
+    <g fill="white" opacity=".85">
+        <circle cx="-110" cy="94" r="3"/>
+        <circle cx="-74" cy="51" r="3.2"/>
+        <circle cx="-81" cy="68" r="2.8"/>
+        <circle cx="-92" cy="30" r="4.5"/>
+        <circle cx="-20" cy="112" r="3.2"/>
+    </g>
+</svg>

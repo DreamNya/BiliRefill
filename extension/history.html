@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <title>观看历史 · 哔哩续杯（BiliRefill）</title>
+        <script src="scheme-init.js"></script>
+        <link rel="stylesheet" href="history.css" />
+        <script src="history.js" defer></script>
+    </head>
+    <body>
+        <header>
+            <div class="brand"><b>哔哩续杯</b><span>BiliRefill</span></div>
+            <div class="coast sheet hero">
+                <h1>观看历史</h1>
+            </div>
+        </header>
+        <main>
+            <p class="notice">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v5M12 7.5v.1" />
+                </svg>
+                打开本页会全量读取本地观看历史。开启联网后，仅向 B
+                站查询可见视频的资料和封面。缓存时间和容量可在「缓存管理」中调整。
+            </p>
+            <div class="overview">
+                <p id="stats"></p>
+                <div class="tools">
+                    <button type="button" id="online" disabled>允许联网加载资料和封面</button>
+                    <button type="button" id="manage">缓存管理</button>
+                    <button type="button" id="refresh" aria-live="polite" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7" /></svg>
+                        <span>刷新历史</span>
+                    </button>
+                </div>
+            </div>
+            <div id="feedback" hidden>
+                <span id="network-status" role="status"></span>
+                <button type="button" id="retry-media">重试加载</button>
+            </div>
+            <p id="warning" role="alert" hidden></p>
+            <form class="sheet" id="filters" role="search" hidden>
+                <label class="search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10" cy="10" r="7" />
+                        <path d="m15 15 6 6" />
+                    </svg>
+                    <input
+                        type="search"
+                        id="keyword"
+                        aria-label="搜索标题、分 P 或 BV 号"
+                        placeholder="搜索本地标题、分 P 或 BV 号"
+                        autocomplete="off" />
+                </label>
+                <select id="status" aria-label="观看状态">
+                    <option value="all">全部状态</option>
+                    <option value="watched">已观看</option>
+                    <option value="visited">仅访问</option>
+                    <option value="unfinished">未看完</option>
+                    <option value="finished">已看完</option>
+                </select>
+                <select id="mode" aria-label="展示方式">
+                    <option value="video">按视频合并</option>
+                    <option value="part">按分 P 展示</option>
+                </select>
+                <select id="period" aria-label="日期范围">
+                    <option value="">全部日期</option>
+                    <option value="7">最近 7 天</option>
+                    <option value="30">最近 30 天</option>
+                    <option value="custom">自定义日期</option>
+                </select>
+                <select id="duration" aria-label="视频时长">
+                    <option value="">全部时长</option>
+                    <option value="short">短视频（&lt;10 分钟）</option>
+                    <option value="medium">中视频（10–60 分钟）</option>
+                    <option value="long">长视频（&gt;60 分钟）</option>
+                    <option value="custom">自定义时长</option>
+                </select>
+                <button type="reset">清除筛选</button>
+                <div id="dates" class="range" hidden>
+                    <label>从 <input type="date" id="from" aria-label="开始日期" /></label>
+                    <label>至 <input type="date" id="to" aria-label="结束日期" /></label>
+                    <span id="date-error" role="alert"></span>
+                </div>
+                <div id="duration-range" class="range" hidden>
+                    <label
+                        >最短
+                        <input
+                            type="number"
+                            id="min-duration"
+                            min="0"
+                            step="any"
+                            placeholder="不限"
+                            aria-label="最短时长（分钟）" />
+                        分钟</label
+                    >
+                    <label
+                        >最长
+                        <input
+                            type="number"
+                            id="max-duration"
+                            min="0"
+                            step="any"
+                            placeholder="不限"
+                            aria-label="最长时长（分钟）" />
+                        分钟</label
+                    >
+                    <span id="duration-error" role="alert"></span>
+                </div>
+            </form>
+            <div id="summary" hidden>
+                <p role="status" id="matches"></p>
+                <p id="hint"></p>
+            </div>
+            <div id="viewport" role="region" aria-label="观看历史时间轴" aria-describedby="hint" tabindex="0" hidden>
+                <div id="track"><div id="timeline"></div></div>
+            </div>
+            <section class="sheet state" aria-labelledby="message" hidden>
+                <svg class="clock" viewBox="0 0 108 88" aria-hidden="true">
+                    <g stroke="#0b2a5c" stroke-width="3">
+                        <rect x="13" y="21" width="74" height="50" rx="9" fill="#ff92b4" transform="rotate(-9 50 46)" />
+                        <rect x="15" y="21" width="74" height="50" rx="9" fill="#60d7ff" />
+                        <path d="M38 34v24l18-12Z" fill="white" />
+                        <circle cx="74" cy="57" r="23" fill="#ffda66" />
+                        <circle cx="74" cy="57" r="17" fill="white" />
+                        <path d="M74 47v10l7 4" />
+                        <path d="M91 3q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11Z" fill="#ff92b4" stroke-width="2" />
+                    </g>
+                </svg>
+                <h2 id="message" role="status"></h2>
+                <progress aria-label="读取进度" hidden></progress>
+                <button id="retry" type="button" hidden>重试</button>
+            </section>
+            <dialog id="part-dialog" aria-labelledby="parts-title">
+                <form method="dialog">
+                    <h2 id="parts-title">分 P 记录</h2>
+                    <button>关闭</button>
+                </form>
+                <div id="parts"></div>
+            </dialog>
+            <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-video delete-info">
+                <h2 id="delete-title"></h2>
+                <strong id="delete-video"></strong>
+                <p id="delete-info"></p>
+                <p id="delete-error" role="alert" hidden></p>
+                <form method="dialog">
+                    <button autofocus>取消</button>
+                    <button type="button" id="delete-confirm">确认删除</button>
+                </form>
+            </dialog>
+            <dialog id="cache-dialog" aria-labelledby="cache-title">
+                <form method="dialog">
+                    <h2 id="cache-title">缓存管理</h2>
+                    <button>关闭</button>
+                </form>
+                <div id="usage">
+                    <div>
+                        <b>视频资料 <span id="metadata-count"></span></b>
+                        <span id="metadata-size"></span>
+                    </div>
+                    <progress id="metadata-usage" aria-label="视频资料缓存占用"></progress>
+                    <div>
+                        <b>视频封面 <span id="cover-count"></span></b>
+                        <span id="cover-size"></span>
+                    </div>
+                    <progress id="cover-usage" aria-label="视频封面缓存占用"></progress>
+                </div>
+                <form id="cache-settings">
+                    <fieldset>
+                        <label for="metadata-days">资料缓存时间 <small>1–30 天</small></label>
+                        <input id="metadata-days" type="number" min="1" max="30" list="short-days" required />
+                        <label for="cover-days">封面缓存时间 <small>1–365 天</small></label>
+                        <input id="cover-days" type="number" min="1" max="365" list="long-days" required />
+                        <label for="cover-limit">封面容量上限 <small>1–100 MiB</small></label>
+                        <input id="cover-limit" type="number" min="1" max="100" list="cover-sizes" required />
+                    </fieldset>
+                    <datalist id="short-days">
+                        <option value="1"></option>
+                        <option value="3"></option>
+                        <option value="7"></option>
+                        <option value="15"></option>
+                        <option value="30"></option>
+                    </datalist>
+                    <datalist id="long-days">
+                        <option value="1"></option>
+                        <option value="3"></option>
+                        <option value="7"></option>
+                        <option value="15"></option>
+                        <option value="30"></option>
+                        <option value="90"></option>
+                        <option value="180"></option>
+                        <option value="365"></option>
+                    </datalist>
+                    <datalist id="cover-sizes">
+                        <option value="1"></option>
+                        <option value="5"></option>
+                        <option value="10"></option>
+                        <option value="20"></option>
+                        <option value="50"></option>
+                        <option value="100"></option>
+                    </datalist>
+                    <p>保存后会清理过期和超出上限的缓存，优先保留新缓存。清除缓存不会删除观看历史或播放进度。</p>
+                    <button type="button" id="clear-media">清除缓存</button>
+                    <button type="button" id="cache-defaults">恢复默认值</button>
+                    <button type="submit" id="cache-save">保存设置</button>
+                </form>
+                <p id="cache-status" role="status"></p>
+            </dialog>
+        </main>
+    </body>
+</html>
