@@ -1,0 +1,11 @@
+{
+    "extName": {
+        "message": "哔哩续杯 (゜-゜)つロ 进度我来记～"
+    },
+    "extShortName": {
+        "message": "哔哩续杯"
+    },
+    "extDescription": {
+        "message": "哔哩续杯（BiliRefill）基于本地 IndexedDB 持久记录 Bilibili 普通视频的观看历史、分 P 播放进度与 UP 主偏好，支持封面进度显示、一键续播、统计筛选、个性化主题与自动备份。"
+    }
+}

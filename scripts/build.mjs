@@ -122,7 +122,12 @@ function syncAssets() {
         }
         const source = join(file.parentPath, file.name);
         const name = relative(extension, source);
-        if (name !== "manifest.json" && !name.endsWith(".html") && !name.startsWith(`icons${sep}`)) {
+        if (
+            name !== "manifest.json" &&
+            !name.endsWith(".html") &&
+            !name.startsWith(`icons${sep}`) &&
+            !name.startsWith(`_locales${sep}`)
+        ) {
             continue;
         }
         const output = join(outdir, name);
@@ -242,10 +247,25 @@ function verifyManifest() {
     for (const script of scripts) {
         refs.push(...(script.js ?? []), ...(script.css ?? []));
     }
+    if (manifest.default_locale) {
+        const localeFile = `_locales/${manifest.default_locale}/messages.json`;
+        if (!files.has(localeFile)) {
+            throw new Error(`缺少默认语言文件：${localeFile}`);
+        }
+        const messages = JSON.parse(readFileSync(join(outdir, localeFile), "utf8"));
+        for (const text of [manifest.name, manifest.short_name, manifest.description, manifest.action?.default_title]) {
+            for (const [, msgKey] of String(text ?? "").matchAll(/__MSG_(\w+)__/g)) {
+                if (typeof messages[msgKey]?.message !== "string" || !messages[msgKey].message.trim()) {
+                    throw new Error(`默认语言文件缺少消息键：${msgKey}`);
+                }
+            }
+        }
+        refs.push(localeFile);
+    }
     for (const name of refs) {
         if (
             !files.has(name) ||
-            !/^(?:background\.js|history-worker\.js|player-manifest\.js|scheme-init\.js|content\.(?:js|css)|(?:popup|transfer|history|webdav)\.(?:js|css|html)|icons\/[\w.-]+\.png|images\/coast-(?:day|night)\.webp)$/.test(
+            !/^(?:background\.js|history-worker\.js|player-manifest\.js|scheme-init\.js|content\.(?:js|css)|(?:popup|transfer|history|webdav)\.(?:js|css|html)|icons\/[\w.-]+\.png|images\/coast-(?:day|night)\.webp|_locales\/[\w-]+\/messages\.json)$/.test(
                 name
             )
         ) {

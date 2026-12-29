@@ -20,6 +20,7 @@
         "test:browser": "npm run build:dev && node --test tests/browser/history.test.mjs",
         "test:coverage": "npm run build:coverage && node --test tests/browser/coverage.test.mjs",
         "icons": "node scripts/icons.mjs",
+        "store:assets": "node scripts/store-assets.mjs",
         "browser:install": "playwright-core install chromium --no-shell",
         "policy:add": "powershell.exe -NoProfile -File scripts/extension-policy.ps1 -Action Add",
         "policy:remove": "powershell.exe -NoProfile -File scripts/extension-policy.ps1 -Action Remove",

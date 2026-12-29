@@ -134,6 +134,7 @@ test("开发版使用独立固定公钥，GitHub ZIP 与 CRX 共享发行公钥�
     const store = unzipSync(read(base + "-store.zip"));
     assert.ok(!existsSync(join(cwd, base + "-store.crx")));
     for (const name of [
+        "_locales/zh_CN/messages.json",
         "webdav.html",
         "webdav.css",
         "webdav.js",
@@ -147,7 +148,12 @@ test("开发版使用独立固定公钥，GitHub ZIP 与 CRX 共享发行公钥�
         assert.ok(store[name]?.length, name);
         assert.ok(read("dist/dev/" + name).length, name);
     }
+    assert.equal(baseManifest.default_locale, "zh_CN");
     assert.deepEqual(JSON.parse(Buffer.from(store["manifest.json"])), baseManifest);
+    assert.deepEqual(
+        JSON.parse(Buffer.from(store["_locales/zh_CN/messages.json"])),
+        JSON.parse(read("extension/_locales/zh_CN/messages.json"))
+    );
     for (const page of ["popup", "history", "transfer", "webdav"]) {
         const html = Buffer.from(store[page + ".html"]).toString();
         const init = html.indexOf('<script src="scheme-init.js"></script>');
