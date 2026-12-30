@@ -1,6 +1,7 @@
 import { createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { zipSync } from "fflate";
 import { githubKey, idBytes } from "./extension-id.mjs";
 
@@ -54,15 +55,53 @@ function createCrx(zip, privateKey) {
     return Buffer.concat([Buffer.from("Cr24"), uint32(3), uint32(header.length), header, zip]);
 }
 
+const zipOptions = { level: 9, mtime: new Date(2000, 0, 1) };
+
+// 只收录从干净目录重建 Firefox 包所需的源文件，不复制工作区、签名文件或 node_modules。
+function firefoxSource() {
+    const root = fileURLToPath(new URL("../", import.meta.url));
+    const names = [
+        "LICENSE",
+        "NOTICE",
+        "PRIVACY.md",
+        "BUILD.md",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        ...readdirSync(join(root, "config"))
+            .filter((file) => /^tsconfig\.\w+\.json$/.test(file))
+            .map((file) => "config/" + file),
+        "artwork/icon.svg",
+        "config/dev-public-key.json",
+        "config/public-key.json",
+        "config/firefox/manifest.json",
+        "scripts/build.mjs",
+        "scripts/extension-id.mjs",
+        "scripts/package.mjs",
+    ];
+    for (const dir of ["src", "extension"]) {
+        for (const file of readdirSync(join(root, dir), { recursive: true, withFileTypes: true })) {
+            if (file.isFile() && /\.(ts|css|svg|webp|html|json|png)$/.test(file.name)) {
+                names.push(relative(root, join(file.parentPath, file.name)).replaceAll("\\", "/"));
+            }
+        }
+    }
+    return zipSync(Object.fromEntries(names.sort().map((name) => [name, readFileSync(join(root, name))])), zipOptions);
+}
+
 export function packageRelease({ outdir, files, version, target }) {
     if (!/^\d+(\.\d+){0,3}$/.test(version)) {
         throw new Error("扩展版本号格式错误");
     }
     // 只打包已通过清单校验的资源和许可文件。固定 ZIP 时间戳，使相同构建可逐字节对比。
     const entries = Object.fromEntries(files.map((name) => [name, readFileSync(join(outdir, name))]));
-    const zip = zipSync(entries, { level: 9, mtime: new Date(2000, 0, 1) });
+    const zip = zipSync(entries, zipOptions);
     const crx = target === "github" ? createCrx(zip, signingKey()) : null;
-    const base = join(dirname(outdir), "BiliRefill-" + version + (target === "store" ? "-store" : ""));
+    const base = join(dirname(outdir), "BiliRefill-" + version + (target === "github" ? "" : "-" + target));
+    if (target === "firefox") {
+        writeFileSync(base + "-source.zip", firefoxSource());
+        console.log(base + "-source.zip");
+    }
     writeFileSync(base + ".zip", zip);
     console.log(base + ".zip");
     if (crx) {

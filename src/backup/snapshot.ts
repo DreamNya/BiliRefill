@@ -5,6 +5,7 @@ import { transaction, resultOf } from "../background/database";
 import { decode } from "../background/repository";
 import { isDeleted, type StoredRecord } from "../shared/history";
 import { keyId } from "../shared/identity";
+import { settingsPermission } from "../firefox";
 
 export const backupHeader = { format: "bilirefill", version: 1 } as const;
 export const maxRows = 300000;
@@ -138,7 +139,7 @@ class BackupPacker {
     constructor(
         private readonly mode: "manual" | "webdav",
         createdAt: number,
-        settings: ExtensionSettings,
+        settings: Partial<ExtensionSettings>,
         private readonly limit: number
     ) {
         this.header =
@@ -200,8 +201,12 @@ export async function readExtensionSettings() {
 // 两种导出共用 v1 序列化。WebDAV 只允许完整单卷，分片在压缩之后进行。
 export async function buildBackup(mode: "manual" | "webdav", limit = maxRaw) {
     const createdAt = Date.now();
-    const settings = await readExtensionSettings();
-    const packer = new BackupPacker(mode, createdAt, settings, limit);
+    // v1 导入要求 settings 字段存在。未授权时用空对象，不让默认值覆盖其他设备的设置。
+    const settings =
+        __FIREFOX__ && mode === "webdav" && !(await chrome.permissions.contains(settingsPermission()))
+            ? null
+            : await readExtensionSettings();
+    const packer = new BackupPacker(mode, createdAt, __FIREFOX__ ? (settings ?? {}) : settings!, limit);
     const damaged: string[] = [];
     const skipDamaged = mode === "manual" ? damaged : undefined;
     let count = 0;
@@ -235,8 +240,11 @@ export async function buildBackup(mode: "manual" | "webdav", limit = maxRaw) {
 export async function snapshot() {
     const { createdAt, blob, count, historyCount, upCount, settings } = await buildBackup("webdav");
     // 删除标记仍需备份并计入文件上限，清单只统计用户可见的记录。
-    if (!count && !upCount && sameSettings(settings, extensionDefaults)) {
+    if (!count && !upCount && ((__FIREFOX__ && !settings) || sameSettings(settings!, extensionDefaults))) {
         return;
+    }
+    if (__FIREFOX__) {
+        return { file: await gzip(blob), createdAt, records: historyCount + upCount, includeSettings: !!settings };
     }
     return { file: await gzip(blob), createdAt, records: historyCount + upCount };
 }

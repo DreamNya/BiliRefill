@@ -1,5 +1,6 @@
 {
     "$schema": "https://unpkg.com/knip@6/schema.json",
+    "eslint": ["eslint.config.mjs"],
     "entry": [
         "src/content/main.ts",
         "src/content/player-manifest.ts",

@@ -1,4 +1,5 @@
 import "../content/color-scheme";
+import { releaseServerData, requestServer, settingsPermission } from "../firefox";
 import { unlockError } from "../backup/credential";
 import { base, Dav, DavError, endpoint, originFor, validDevice } from "../backup/dav";
 import { check, day } from "../backup/snapshot";
@@ -22,6 +23,41 @@ import { isDisableOnly, planSettingsSave, removableOrigin, validatePolicy, type 
 import { click, config, download as saveFile, el, input, notice, reveal, run, time } from "./ui";
 
 let saved: Settings | undefined | null = null;
+let lockedKey: string | undefined;
+if (__FIREFOX__) {
+    // 只控制界面及播放设置是否随 WebDAV 备份，拒绝不影响观看历史和本地导出。
+    const label = document.createElement("label");
+    label.className = "toggle";
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.id = "backup-settings";
+    label.append(toggle, "在 WebDAV 备份中包含扩展设置（Firefox 技术和交互数据权限）");
+    const hint = document.createElement("p");
+    hint.className = "privacy";
+    hint.textContent =
+        "此权限只用于备份界面和播放设置，不发送统计信息。测试连接会发送账号和应用密码，保存时还会申请备份观看历史和 UP 主偏好的权限。";
+    input("remember").closest("label")!.before(label, hint);
+    const sync = async () => {
+        toggle.checked = await chrome.permissions.contains(settingsPermission()).catch(() => false);
+    };
+    toggle.onchange = () =>
+        void run(async () => {
+            try {
+                if (toggle.checked) {
+                    if (!(await chrome.permissions.request(settingsPermission()))) {
+                        notice("未授权传输扩展设置，仍可备份观看历史和 UP 主偏好。");
+                    }
+                } else {
+                    await chrome.permissions.remove(settingsPermission());
+                }
+            } finally {
+                await sync();
+            }
+        }, "");
+    chrome.permissions.onAdded.addListener(sync);
+    chrome.permissions.onRemoved.addListener(sync);
+    void sync();
+}
 function needsWriteConfirm(s: Settings | undefined | null) {
     return !!s && !s.lastSuccess && s.readOnly === undefined;
 }
@@ -32,6 +68,9 @@ async function refresh() {
     const { settings: s, pending: job } = await readEntries("settings", "pending");
     const pending = s && job;
     const locked = s && !(await hasPassword(s));
+    if (__FIREFOX__) {
+        lockedKey = locked ? s.secretKey : undefined;
+    }
     const configChanged = saved === null || s?.secretKey !== saved?.secretKey;
     if (configChanged) {
         input("address").value = s?.address ?? "";
@@ -115,6 +154,31 @@ async function releaseOrigin(address: string, nextAddress?: string) {
 async function withConnection(form: SaveForm, work: (dav: Dav, address: string, pass: string) => Promise<void>) {
     const url = endpoint(form.address);
     const same = saved && saved.address === url.href && saved.user === form.user;
+    // Firefox 必须在读取保存的密码之前申请权限。授权期间其他页面可能更新 saved。
+    if (__FIREFOX__) {
+        const initial = saved;
+        check(form.user && !form.user.includes(":") && (form.password || same), "请填写账号和应用密码");
+        check(form.password || initial?.secretKey !== lockedKey, "请重新输入应用密码解锁");
+        const { existing, added } = await requestServer(originFor(url), work !== testConnection);
+        try {
+            const pass = form.password || (same ? await password(initial!) : "");
+            const dav = new Dav(url.href, form.user, pass, form.device, 120000);
+            await dav.list("", 0);
+            await work(dav, url.href, pass);
+        } finally {
+            if (!existing || added.length) {
+                // 授权可能已被另一个标签页保存的配置采用。
+                const current = await read("settings");
+                if (!existing) {
+                    await releaseOrigin(url.href, current?.address);
+                }
+                if (!current && !(await releaseServerData(added))) {
+                    warnDataPermission();
+                }
+            }
+        }
+        return;
+    }
     const pass = form.password || (same ? await password(saved!) : "");
     const dav = new Dav(url.href, form.user, pass, form.device, 120000);
     const permission = { origins: [originFor(url)] };
@@ -129,6 +193,11 @@ async function withConnection(form: SaveForm, work: (dav: Dav, address: string, 
             await releaseOrigin(url.href, (await read("settings"))?.address);
         }
     }
+}
+function warnDataPermission() {
+    const warning = el("permission-warning");
+    warning.textContent = "未能完全撤销 WebDAV 授权，请在 Firefox 附加组件管理器中检查站点和数据权限。";
+    warning.hidden = false;
 }
 async function backup(automatic = false) {
     check(saved, "请先保存配置");
@@ -296,6 +365,9 @@ click("forget", async () => {
         await chrome.storage.session.remove(s.secretKey);
         await schedule(false);
         await releaseOrigin(s.address);
+        if (__FIREFOX__ && !(await releaseServerData())) {
+            warnDataPermission();
+        }
     });
     await refresh();
     notice("已断开");

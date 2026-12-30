@@ -1,0 +1,21 @@
+/* 汽水图是杯身的两倍，background-position 的百分比基准为负。
+   先以百分比算完 cover.css 的分段公式，避免 Gecko 在定位时反向比较各段。 */
+@property --bilirefill-water-x {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+@property --bilirefill-water-y {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+.bilirefill-cup-theme .bilirefill-mark .bilirefill-badge::before,
+.bilirefill-cup-theme .bilirefill-panel .bilirefill-cup {
+    --bilirefill-water-x: var(--water-x);
+    --bilirefill-water-y: var(--water-y);
+    background-position:
+        center,
+        var(--bilirefill-water-x) var(--bilirefill-water-y),
+        center;
+}

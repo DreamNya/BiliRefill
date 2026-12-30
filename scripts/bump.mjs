@@ -26,21 +26,21 @@ function nextVersion(current, target = "patch") {
 }
 
 function bump(target) {
-    const files = ["package.json", "package-lock.json", "extension/manifest.json"].map((name) => {
+    const files = ["package.json", "package-lock.json", "extension/manifest.json", "config/firefox/manifest.json"].map((name) => {
         const path = new URL("../" + name, import.meta.url);
         const source = readFileSync(path, "utf8");
         return { path, source, data: JSON.parse(source) };
     });
-    const [pkg, lock, manifest] = files;
+    const [pkg, lock, ...manifests] = files;
     const current = pkg.data.version;
     const version = nextVersion(current, target);
     const root = lock.data.packages?.[""];
-    if (lock.data.version !== current || root?.version !== current || manifest.data.version !== current) {
+    if (lock.data.version !== current || root?.version !== current || manifests.some((file) => file.data.version !== current)) {
         throw new Error("package.json、package-lock.json 和扩展清单的当前版本不一致，请先检查");
     }
 
     // 保留清单中的紧凑数组格式，锁文件只更新项目自身的两个版本字段。
-    for (const file of [pkg, manifest]) {
+    for (const file of [pkg, ...manifests]) {
         file.updated = file.source.replace(/("version"\s*:\s*)"[^"]*"/, `$1"${version}"`);
         if (JSON.parse(file.updated).version !== version) {
             throw new Error("无法定位顶层 version 字段");

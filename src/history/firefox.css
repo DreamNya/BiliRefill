@@ -1,0 +1,27 @@
+@import "./styles.css";
+@import "../content/firefox-cup.css";
+
+/* Gecko 由 progress 本身绘制轨道，填充部分使用独立的伪元素。 */
+#usage progress {
+    border-radius: 8px;
+    overflow: hidden;
+}
+@media (forced-colors: none) {
+    #usage progress {
+        background: var(--line);
+    }
+    #usage progress::-moz-progress-bar {
+        background: var(--pink);
+        border-radius: 8px;
+    }
+    #usage #metadata-usage::-moz-progress-bar {
+        background: var(--blue);
+    }
+}
+@media (forced-colors: active) {
+    #usage progress::-moz-progress-bar {
+        background: Highlight;
+        border-radius: 8px;
+        forced-color-adjust: none;
+    }
+}

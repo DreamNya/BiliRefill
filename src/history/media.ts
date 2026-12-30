@@ -3,7 +3,7 @@ import { cacheReady } from "./cache-settings";
 import { showCovers } from "./covers";
 import { collectVisible, restoreExpired, updateCards } from "./media-cards";
 import { cachedVideo, fetchCards, type Video } from "./metadata";
-import { hosts, nextBatch, pausedUntil } from "./network";
+import { canLoadMedia, hosts, nextBatch, pausedUntil } from "./network";
 
 export function createMedia(
     container: HTMLElement,
@@ -133,7 +133,7 @@ export function createMedia(
             const wait = await navigator.locks.request("bilirefill-cards", { signal }, async () => {
                 // 其他标签页可能刚填充缓存，或者上个请求结束后重新计时。
                 await checkCache();
-                if (!allowed() || !(await chrome.permissions.contains(hosts))) {
+                if (!allowed() || !(await (__FIREFOX__ ? canLoadMedia() : chrome.permissions.contains(hosts)))) {
                     return 0;
                 }
                 const ids = candidates();

@@ -1,4 +1,5 @@
 import { createDatabase, resultOf } from "../background/database";
+import { checkServer } from "../firefox";
 import { check } from "./snapshot";
 import { Dav, endpoint, originFor, validDevice } from "./dav";
 import { decryptPassword, encryptPassword, unlockError, type Credential } from "./credential";
@@ -144,7 +145,11 @@ export async function password(s: Settings) {
 export async function connect(s: Settings, foreground = false) {
     const pass = await password(s);
     check(pass, "浏览器已重启，请输入应用密码解锁");
-    check(await chrome.permissions.contains({ origins: [originFor(endpoint(s.address))] }), "请重新授予服务器访问权限");
+    if (__FIREFOX__) {
+        await checkServer(originFor(endpoint(s.address)), !foreground, false);
+    } else {
+        check(await chrome.permissions.contains({ origins: [originFor(endpoint(s.address))] }), "请重新授予服务器访问权限");
+    }
 
     return new Dav(s.address, s.user, pass, s.device, foreground ? 120000 : 20000);
 }

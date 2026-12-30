@@ -7,17 +7,23 @@ import { spawnSync } from "node:child_process";
 const outdir = await mkdtemp(join(tmpdir(), "bilirefill-unit-"));
 try {
     const tests = (await readdir("tests/unit")).filter((file) => file.endsWith(".test.ts"));
-    await build({
-        entryPoints: tests.map((file) => join("tests/unit", file)),
+    const common = {
         platform: "node",
-        define: { __DEV__: "false" },
         format: "cjs",
         target: "node22",
         outExtension: { ".js": ".cjs" },
         bundle: true,
         sourcemap: "inline",
         outdir,
-    });
+    };
+    for (const firefox of [false, true]) {
+        const entries = tests.filter((name) => name.startsWith("firefox.") === firefox);
+        await build({
+            ...common,
+            entryPoints: entries.map((file) => join("tests/unit", file)),
+            define: { __DEV__: "false", __FIREFOX__: String(firefox) },
+        });
+    }
     const result = spawnSync(
         process.execPath,
         [

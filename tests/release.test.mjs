@@ -18,8 +18,14 @@ test("升级版本同步项目、锁文件和扩展清单，保留依赖版本",
             JSON.stringify({ version, packages: { "": { version }, "node_modules/example": { version: "0.7.0" } } }, null, 4) +
             "\n",
         "extension/manifest.json": JSON.stringify({ manifest_version: 3, version, permissions: ["storage"] }),
+        "config/firefox/manifest.json": JSON.stringify({
+            manifest_version: 3,
+            version,
+            background: { scripts: ["background.js"] },
+        }),
     });
     mkdirSync(join(cwd, "extension"));
+    mkdirSync(join(cwd, "config/firefox"), { recursive: true });
     for (const [file, source] of Object.entries(snapshot("0.7.0"))) {
         writeFileSync(join(cwd, file), source);
     }
@@ -85,13 +91,25 @@ function verifyCrx(crx, zip, key) {
     assert.ok(verify("sha256", payload, { key: proof[1], format: "der", type: "spki" }, proof[2]));
 }
 
-test("开发版使用独立固定公钥，GitHub ZIP 与 CRX 共享发行公钥和文件", (t) => {
+test("开发版、Chromium 商店、Firefox 和 GitHub 包隔离，Firefox 源码可复现，CRX 签名有效", (t) => {
     // 在隔离副本中使用一次性测试密钥，不接触维护者的 PEM 和现有构建。
     mkdirSync("dist", { recursive: true });
     const cwd = mkdtempSync(resolve("dist/test-"));
     t.after(() => rmSync(cwd, { recursive: true, force: true, maxRetries: 3 }));
     const notices = ["LICENSE", "NOTICE"];
-    for (const name of ["scripts", "config", "extension", "artwork", "src", "package.json", "tsconfig.json", ...notices]) {
+    for (const name of [
+        "scripts",
+        "config",
+        "extension",
+        "artwork",
+        "src",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "BUILD.md",
+        "PRIVACY.md",
+        ...notices,
+    ]) {
         cpSync(name, join(cwd, name), { recursive: true, filter: (path) => !path.endsWith(".pem") });
     }
     const read = (path) => readFileSync(join(cwd, path));
@@ -110,7 +128,7 @@ test("开发版使用独立固定公钥，GitHub ZIP 与 CRX 共享发行公钥�
     assert.throws(() => run("--dev", ...github), /请选择 --dev/);
     assert.throws(() => run("--package", "zip"), /请选择 --dev/);
     assert.throws(() => run("--dev", "--watch", "--coverage"), /不能同时使用/);
-    for (const target of ["github", "store"]) {
+    for (const target of ["github", "store", "firefox"]) {
         for (const flag of ["--watch", "--coverage"]) {
             assert.throws(() => run("--package", target, flag), /仅用于 --dev/);
         }
@@ -150,6 +168,69 @@ test("开发版使用独立固定公钥，GitHub ZIP 与 CRX 共享发行公钥�
     }
     assert.equal(baseManifest.default_locale, "zh_CN");
     assert.deepEqual(JSON.parse(Buffer.from(store["manifest.json"])), baseManifest);
+    run("--package", "firefox");
+    const zipFirefox = read(base + "-firefox.zip");
+    const firefox = unzipSync(zipFirefox);
+    const geckoManifest = JSON.parse(Buffer.from(firefox["manifest.json"]));
+    const { minimum_chrome_version: _min, options_page: optionsPage, ...shared } = baseManifest;
+    assert.deepEqual(geckoManifest, {
+        ...shared,
+        options_ui: { page: optionsPage, open_in_tab: true },
+        background: { scripts: ["background.js"], type: "module" },
+        incognito: "not_allowed",
+        browser_specific_settings: {
+            gecko: {
+                id: "bilirefill@dreamnya.github.io",
+                strict_min_version: "147.0",
+                data_collection_permissions: {
+                    required: ["none"],
+                    optional: [
+                        "browsingActivity",
+                        "authenticationInfo",
+                        "websiteContent",
+                        "websiteActivity",
+                        "technicalAndInteraction",
+                    ],
+                },
+            },
+        },
+    });
+    assert.deepEqual(Object.keys(firefox), Object.keys(store));
+    assert.match(Buffer.from(firefox["history.css"]).toString(), /::-moz-progress-bar/);
+    assert.doesNotMatch(Buffer.from(store["history.css"]).toString(), /::-moz-progress-bar/);
+    for (const name of ["content.css", "history.css", "popup.css"]) {
+        for (const axis of ["x", "y"]) {
+            const property = "@property --bilirefill-water-" + axis;
+            assert.ok(Buffer.from(firefox[name]).toString().includes(property), name);
+            assert.ok(!Buffer.from(store[name]).toString().includes(property), name);
+            assert.ok(!read("dist/dev/" + name).includes(property), name);
+        }
+    }
+    assert.match(Buffer.from(firefox["history.js"]).toString(), /已关闭联网加载.*缓存管理/);
+    assert.doesNotMatch(Buffer.from(store["history.js"]).toString(), /已关闭联网加载/);
+    assert.doesNotMatch(read("dist/dev/history.js").toString(), /已关闭联网加载/);
+    for (const name of ["history.js", "webdav.js", "background.js"]) {
+        assert.match(Buffer.from(firefox[name]).toString(), /data_collection/);
+        assert.doesNotMatch(Buffer.from(store[name]).toString(), /data_collection|__FIREFOX__/);
+        assert.doesNotMatch(read("dist/dev/" + name).toString(), /data_collection|__FIREFOX__/);
+    }
+    for (const name of ["content.js", "popup.js", "history-worker.js", "player-manifest.js"]) {
+        assert.deepEqual(firefox[name], store[name]);
+    }
+    assert.deepEqual(unzipSync(read(base + "-store.zip")), store);
+    const sources = unzipSync(read(base + "-firefox-source.zip"));
+    const clean = join(cwd, "clean");
+    for (const [path, bytes] of Object.entries(sources)) {
+        assert.doesNotMatch(path, /\.pem$|node_modules|^dist\/|^\.\.|^\//);
+        mkdirSync(join(clean, path, ".."), { recursive: true });
+        writeFileSync(join(clean, path), bytes);
+    }
+    assert.ok(sources["BUILD.md"] && sources["package-lock.json"]);
+    for (const { path } of JSON.parse(Buffer.from(sources["tsconfig.json"])).references) {
+        assert.ok(sources[path.replace(/^\.\//, "")], path);
+    }
+    execFileSync(process.execPath, ["scripts/build.mjs", "--package", "firefox"], { cwd: clean, stdio: "pipe" });
+    assert.deepEqual(read("clean/" + base + "-firefox.zip"), zipFirefox);
     assert.deepEqual(
         JSON.parse(Buffer.from(store["_locales/zh_CN/messages.json"])),
         JSON.parse(read("extension/_locales/zh_CN/messages.json"))

@@ -1,0 +1,81 @@
+{
+    "manifest_version": 3,
+    "default_locale": "zh_CN",
+    "name": "__MSG_extName__",
+    "short_name": "__MSG_extShortName__",
+    "description": "__MSG_extDescription__",
+    "version": "1.0.0",
+    "incognito": "not_allowed",
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "bilirefill@dreamnya.github.io",
+            "strict_min_version": "147.0",
+            "data_collection_permissions": {
+                "required": ["none"],
+                "optional": [
+                    "browsingActivity",
+                    "authenticationInfo",
+                    "websiteContent",
+                    "websiteActivity",
+                    "technicalAndInteraction"
+                ]
+            }
+        }
+    },
+    "icons": {
+        "16": "icons/icon-16.png",
+        "32": "icons/icon-32.png",
+        "48": "icons/icon-48.png",
+        "64": "icons/icon-64.png",
+        "128": "icons/icon-128.png"
+    },
+    "options_ui": { "page": "transfer.html", "open_in_tab": true },
+    "action": {
+        "default_title": "__MSG_extName__",
+        "default_icon": {
+            "16": "icons/icon-16.png",
+            "20": "icons/icon-20.png",
+            "24": "icons/icon-24.png",
+            "32": "icons/icon-32.png",
+            "40": "icons/icon-40.png",
+            "48": "icons/icon-48.png",
+            "64": "icons/icon-64.png"
+        },
+        "default_popup": "popup.html"
+    },
+    "permissions": ["storage", "unlimitedStorage", "alarms"],
+    "optional_host_permissions": ["https://api.bilibili.com/*", "https://*.hdslb.com/*", "https://*/*"],
+    "background": {
+        "scripts": ["background.js"],
+        "type": "module"
+    },
+    "content_scripts": [
+        {
+            "matches": ["https://www.bilibili.com/video/*"],
+            "world": "MAIN",
+            "run_at": "document_start",
+            "js": ["player-manifest.js"]
+        },
+        {
+            "world": "ISOLATED",
+            "matches": [
+                "https://www.bilibili.com/",
+                "https://www.bilibili.com/?*",
+                "https://www.bilibili.com/video/*",
+                "https://www.bilibili.com/v/*",
+                "https://www.bilibili.com/c/*",
+                "https://www.bilibili.com/account/history*",
+                "https://www.bilibili.com/history*",
+                "https://www.bilibili.com/watchlater*",
+                "https://www.bilibili.com/medialist/play/*",
+                "https://www.bilibili.com/list/*",
+                "https://space.bilibili.com/*",
+                "https://t.bilibili.com/*",
+                "https://search.bilibili.com/all*",
+                "https://search.bilibili.com/video*"
+            ],
+            "js": ["content.js"],
+            "css": ["content.css"]
+        }
+    ]
+}

@@ -15,8 +15,8 @@ const {
         package: { type: "string" },
     },
 });
-if (dev ? release !== undefined : release !== "github" && release !== "store") {
-    throw new Error("请选择 --dev、--package github 或 --package store 其中一种构建方式");
+if (dev ? release !== undefined : !["github", "store", "firefox"].includes(release)) {
+    throw new Error("请选择 --dev、--package github、--package store 或 --package firefox 其中一种构建方式");
 }
 if (!dev && (watching || coverage)) {
     throw new Error("--watch 和 --coverage 仅用于 --dev 构建");
@@ -25,10 +25,12 @@ if (watching && coverage) {
     throw new Error("--watch 和 --coverage 不能同时使用");
 }
 const target = dev ? "dev" : release;
+const firefox = target === "firefox";
 const { key, id } = {
     dev: { key: devKey, id: devId },
     github: { key: githubKey, id: githubId },
     store: { id: "由商店分配 ID" },
+    firefox: { id: "使用 Firefox 清单中的 Gecko ID" },
 }[target];
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -48,7 +50,7 @@ const common = {
     sourcemap: watching,
     minifySyntax: !watching,
     charset: "utf8",
-    define: { __DEV__: String(watching), __DEV_BUILD__: String(dev) },
+    define: { __DEV__: String(watching), __DEV_BUILD__: String(dev), __FIREFOX__: String(firefox) },
     logLevel: "info",
 };
 
@@ -65,14 +67,14 @@ const builds = [
             ...(coverage ? [] : contentScripts),
             { in: "src/content/scheme-init.ts", out: "scheme-init" },
             { in: "src/content/popup.ts", out: "popup" },
-            { in: "src/content/popup.css", out: "popup" },
+            { in: firefox ? "src/content/firefox-popup.css" : "src/content/popup.css", out: "popup" },
             { in: "src/history/main.ts", out: "history" },
-            { in: "src/history/styles.css", out: "history" },
+            { in: firefox ? "src/history/firefox.css" : "src/history/styles.css", out: "history" },
             { in: "src/webdav/main.ts", out: "webdav" },
             { in: "src/webdav/styles.css", out: "webdav" },
             { in: "src/transfer/main.ts", out: "transfer" },
             { in: "src/transfer/styles.css", out: "transfer" },
-            { in: "src/content/styles.css", out: "content" },
+            { in: firefox ? "src/content/firefox.css" : "src/content/styles.css", out: "content" },
         ],
     },
     {
@@ -133,7 +135,7 @@ function syncAssets() {
         const output = join(outdir, name);
         mkdirSync(dirname(output), { recursive: true });
         if (name === "manifest.json") {
-            copyManifest(source, output);
+            copyManifest(firefox ? join(root, "config/firefox/manifest.json") : source, output);
         } else {
             copyFileSync(source, output);
         }
@@ -158,12 +160,14 @@ function verifyManifest() {
         throw new Error("清单和 package.json 的版本不一致");
     }
     const { background, content_scripts: scripts } = manifest;
+    const entry = firefox ? background?.scripts?.[0] : background?.service_worker;
     if (
-        manifest.manifest_version !== 3 ||
-        background?.type !== "module" ||
-        background.service_worker !== "background.js" ||
-        !scripts?.length
+        firefox &&
+        (background?.scripts?.length !== 1 || background.service_worker || !manifest.browser_specific_settings?.gecko?.id)
     ) {
+        throw new Error("请检查 Firefox 后台脚本与 Gecko ID");
+    }
+    if (manifest.manifest_version !== 3 || background?.type !== "module" || entry !== "background.js" || !scripts?.length) {
         throw new Error("请检查 MV3 清单的后台和内容脚本配置");
     }
     const files = new Set(
@@ -176,7 +180,10 @@ function verifyManifest() {
     if (popup !== "popup.html" || !popupHtml.includes('src="popup.js"') || !popupHtml.includes('href="popup.css"')) {
         throw new Error("请检查工具栏弹窗及其脚本和样式入口");
     }
-    const transfer = manifest.options_page;
+    if (firefox && (manifest.options_page || manifest.options_ui?.open_in_tab !== true)) {
+        throw new Error("Firefox 迁移工具须通过 options_ui 在独立标签页打开");
+    }
+    const transfer = firefox ? manifest.options_ui.page : manifest.options_page;
     const html = readFileSync(join(outdir, "transfer.html"), "utf8");
     if (transfer !== "transfer.html" || !html.includes('src="transfer.js"') || !html.includes('href="transfer.css"')) {
         throw new Error("请检查迁移工具页及其入口");
@@ -196,7 +203,7 @@ function verifyManifest() {
         throw new Error("请检查弹窗链接、观看历史页及其 Worker 入口");
     }
     const refs = [
-        background.service_worker,
+        entry,
         "scheme-init.js",
         popup,
         "popup.js",
@@ -318,7 +325,7 @@ if (watching) {
     }
     const { version, files } = verifyManifest();
     if (!dev) {
-        // 许可文件随两个发行渠道一起分发，不属于 manifest 引用的运行时资源。
+        // 许可文件随各发行渠道一起分发，不属于 manifest 引用的运行时资源。
         for (const name of ["LICENSE", "NOTICE"]) {
             copyFileSync(join(root, name), join(outdir, name));
             files.push(name);

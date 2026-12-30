@@ -12,7 +12,7 @@
   <a href="#从源码构建">构建</a>
 </p>
 
-「哔哩续杯」是适用于 Chrome 和 Edge 的浏览器扩展，在本地记录 Bilibili 普通视频每个分 P 的观看进度和不同 UP 主的播放偏好。看封面就知道上次看到哪里，打开视频即可一键续播。
+「哔哩续杯」是适用于 Chrome、Edge 和桌面版 Firefox 的浏览器扩展，在本地记录 Bilibili 普通视频每个分 P 的观看进度和不同 UP 主的播放偏好。看封面就知道上次看到哪里，打开视频即可一键续播。
 
 ## 功能
 
@@ -47,7 +47,13 @@
 
 **[前往 GitHub Releases 下载发行包](https://github.com/DreamNya/BiliRefill/releases)**
 
-支持桌面版 Chrome 125 及以上版本，Edge 建议使用最新版。大多数个人用户可选择 **ZIP 解压版**。
+支持桌面版 Chrome 125 及以上版本，Edge 建议使用最新版。下方 ZIP 解压版和 CRX 安装步骤适用于 Chrome 和 Edge。
+
+### Firefox 桌面版
+
+Firefox 147 及以上版本使用独立发行包。开发测试时按下方说明安装依赖，运行 `npm run package:firefox`，打开 `about:debugging#/runtime/this-firefox`，点击「临时载入附加组件」，选择 `dist/release/firefox/manifest.json`。此方式只用于测试，重启后会卸载临时扩展。日常使用请安装经 Mozilla 签名的版本。Firefox 版不在隐私窗口中运行。
+
+首次联网加载资料或配置 WebDAV 时，Firefox 会请求相应的站点和数据传输权限。WebDAV 配置页可单独控制是否备份扩展设置。拒绝「技术和交互数据」权限时，仍可远程备份历史和 UP 主偏好，本地 JSON 导出仍包含设置。
 
 > [!WARNING]
 > **请仅从本仓库的 Releases 下载发行包。** 浏览器加载解压版时不会验证发行者签名。第三方可以复制公开的扩展公钥，让修改过的解压版显示相同的扩展 ID。请勿仅凭 ID 判断来源，也不要加载来源不明的扩展。
@@ -167,12 +173,14 @@ npm run build:dev
 | `npm run browser:install` | 首次运行浏览器测试或生成展示素材前，安装 Playwright 使用的独立 Chromium。        |
 | `npm run store:assets`    | 生成商店 PNG（`dist/store-assets/`）和 4 张 README WebP（`doc/images/`）。       |
 | `npm run test:browser`    | 在独立 Chromium 和临时浏览器配置中运行扩展测试。                                 |
+| `npm run test:firefox`    | 打包并测试水杯渲染。首次运行前执行 `npx playwright-core install firefox`。       |
 
 ### 发行打包
 
 产物位于 `dist/release/`，均包含 `LICENSE` 和 `NOTICE`。
 
 - `npm run package:store` 生成 `BiliRefill-<版本号>-store.zip`，用于提交 Chrome 和 Edge 商店，无需私钥。
+- `npm run package:firefox` 生成 `BiliRefill-<版本号>-firefox.zip` 和 `BiliRefill-<版本号>-firefox-source.zip`，分别用于 AMO 扩展上传和源码审核。详见[构建说明](./BUILD.md)和[审核指南](./doc/firefox.md)。
 - `npm run package` 生成 GitHub 发行版 ZIP 和签名 CRX。此命令需要与[发行公钥](./config/public-key.json)匹配的私钥，可通过 `BILIREFILL_PEM` 指定仓库外的密钥路径。
 
 **自动发布到 GitHub Releases**。首次发布前，在仓库的 Settings → Secrets and variables → Actions 中添加仓库密钥 `BILIREFILL_PEM`，填入与发行公钥匹配的完整 PEM 私钥内容（含首尾标记）。建议仅允许维护者创建或修改 `v` 开头的标签。

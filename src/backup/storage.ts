@@ -1,7 +1,7 @@
 import { base, Dav, DavError, DavLimitError } from "./dav";
 import { check, chunkSize, digest, json, maxFile, maxRows, volumeSuffixes } from "./snapshot";
 type UploadProgress = { meta: Manifest; next: number };
-export type Pending = UploadProgress & { payload: string };
+export type Pending = UploadProgress & { payload: string; includeSettings?: boolean };
 
 const marker = /^\d{4}-\d{2}-\d{2}T\d{9}Z_[a-f0-9]{32}\.manifest\.json$/;
 export type Manifest = {

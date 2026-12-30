@@ -1,4 +1,5 @@
 import { historyDatabaseName } from "../background/database";
+import { settingsPermission } from "../firefox";
 import { backupHeader, check, day, snapshot } from "./snapshot";
 import { DavLimitError } from "./dav";
 import { alarmName, connect, exclusive, read, readEntries, save, schedule, type Settings } from "./state";
@@ -67,6 +68,9 @@ export async function runBackup(configuration?: string): Promise<string | undefi
 
 async function publish(settings: Settings, job: Pending | undefined) {
     const dav = await connect(settings, false);
+    if (__FIREFOX__ && job && job.includeSettings !== (await chrome.permissions.contains(settingsPermission()))) {
+        job = undefined;
+    }
     // 不续传无法验证格式的断点，按当前数据重新生成快照。
     if (job && (job.payload !== payload || !validManifest(job.meta))) {
         job = undefined;
@@ -85,6 +89,12 @@ async function publish(settings: Settings, job: Pending | undefined) {
         }
         file = data.file;
         job = { payload, meta: await manifest(file, data.createdAt, data.records), next: 0 };
+        if (__FIREFOX__) {
+            job.includeSettings = data.includeSettings;
+        }
+    }
+    if (__FIREFOX__) {
+        dav.includeSettings = job.includeSettings;
     }
     const meta = job.meta;
     const firstUpload = !settings.lastSuccess && settings.readOnly === undefined;
@@ -101,7 +111,9 @@ async function publish(settings: Settings, job: Pending | undefined) {
         // 必须先一起落盘，再发出第一个写请求。
         await save({ pending: job, snapshot: file });
     }
-    await upload(dav, job, file, resume, (next) => save({ pending: { payload, meta, next } }), settings.keepCount === 1);
+    // 保留 Firefox 快照的设置授权标记，同时使 Chromium 产物与原包逐字节一致。
+    // prettier-ignore
+    await upload(dav, job, file, resume, (next) => save({ pending: __FIREFOX__ ? { ...job, next } : { payload, meta, next } }), settings.keepCount === 1);
     const completed = { ...settings, lastSuccess: Date.now(), error: undefined };
     await save({ settings: completed, pending: undefined, snapshot: undefined });
     try {

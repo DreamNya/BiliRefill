@@ -1,7 +1,8 @@
 import { setupCacheDialog } from "./cache-dialog";
 import { createMedia } from "./media";
 import type { Video } from "./metadata";
-import { blockedKey, hosts, pausedUntil } from "./network";
+import { blockedKey, canLoadMedia, hosts, onlineKey, pausedUntil } from "./network";
+import { mediaPermission } from "../firefox";
 
 export function setupMedia(container: HTMLElement, restore: () => void, onVideos?: (videos: Video[]) => void) {
     const button = document.querySelector<HTMLButtonElement>("#online")!;
@@ -47,10 +48,14 @@ export function setupMedia(container: HTMLElement, restore: () => void, onVideos
     }
 
     async function sync() {
-        const granted = await chrome.permissions.contains(hosts).catch(() => false);
+        const granted = __FIREFOX__ ? await canLoadMedia() : await chrome.permissions.contains(hosts).catch(() => false);
         button.disabled = false;
         button.textContent = granted ? "关闭联网加载" : "允许联网加载资料和封面";
         button.setAttribute("aria-pressed", String(granted));
+        if (__FIREFOX__ && !granted && localStorage.getItem(onlineKey) === "1") {
+            // 用户在 about:addons 撤销授权后，WebDAV 重新获得共享权限也不能重开资料加载。
+            localStorage.removeItem(onlineKey);
+        }
         if (granted === enabled) {
             return;
         }
@@ -63,6 +68,9 @@ export function setupMedia(container: HTMLElement, restore: () => void, onVideos
             media.observe();
         } else {
             revert();
+            if (__FIREFOX__) {
+                notice("已关闭联网加载。已缓存的资料和封面在有效期内仍可离线查看。如需删除，请在「缓存管理」中清除缓存。");
+            }
         }
     }
     button.onclick = async () => {
@@ -70,9 +78,14 @@ export function setupMedia(container: HTMLElement, restore: () => void, onVideos
         try {
             if (enabled) {
                 media.reset();
+                if (__FIREFOX__) {
+                    localStorage.removeItem(onlineKey);
+                }
                 await chrome.permissions.remove(hosts);
-            } else if (!(await chrome.permissions.request(hosts))) {
+            } else if (!(await chrome.permissions.request(__FIREFOX__ ? mediaPermission(hosts) : hosts))) {
                 notice("未获得联网权限，仍可浏览本地记录。");
+            } else if (__FIREFOX__) {
+                localStorage.setItem(onlineKey, "1");
             }
         } catch {
             notice("无法更改联网权限，请检查扩展设置。");
@@ -106,6 +119,9 @@ export function setupMedia(container: HTMLElement, restore: () => void, onVideos
     };
     setupCacheDialog(media.schedule, revert);
     window.addEventListener("storage", (event) => {
+        if (__FIREFOX__ && event.key === onlineKey) {
+            void sync();
+        }
         if (event.key === blockedKey) {
             if (pausedUntil()) {
                 issue();

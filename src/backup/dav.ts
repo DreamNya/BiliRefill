@@ -1,4 +1,5 @@
 import { bounded, check, maxFile } from "./snapshot";
+import { checkServer } from "../firefox";
 
 declare const __DEV_BUILD__: boolean;
 export const base = typeof __DEV_BUILD__ !== "undefined" && __DEV_BUILD__ ? "BiliRefill-DEV/" : "BiliRefill/";
@@ -165,6 +166,7 @@ export function fileSize(xml: string, url: URL) {
 }
 const sizeQuery = '<d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:getcontentlength/></d:prop></d:propfind>';
 export class Dav {
+    declare includeSettings?: boolean;
     private readonly root: URL;
     private readonly auth: string;
     constructor(
@@ -191,6 +193,10 @@ export class Dav {
         );
         const url = new URL(path, this.root);
         check(url.origin === this.root.origin && url.pathname.startsWith(this.root.pathname));
+        if (__FIREFOX__) {
+            // 每片上传和断点续传也要重新检查，不能只在保存配置时验证。
+            await checkServer(originFor(url), method === "PUT", !!this.includeSettings);
+        }
         try {
             const response = await fetch(url, {
                 method,
