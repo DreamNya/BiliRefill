@@ -2,9 +2,11 @@ import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { deflateSync } from "node:zlib";
 import { chromium } from "playwright-core";
 
-// 按需生成 Chrome / Edge 商店展示素材到 dist/store-assets/，产物不随仓库提交。
+// 商店 PNG 留在 dist，标有 readmeName 的模板同时生成随仓库提交的 WebP。
 const root = new URL("../", import.meta.url);
 const outDir = new URL("dist/store-assets/", root);
+const readmeDir = new URL("doc/images/", root);
+const readmeWidth = 1920;
 
 const crcTable = new Uint32Array(256);
 for (let n = 0; n < 256; n++) {
@@ -317,6 +319,7 @@ const templates = [
     },
     {
         name: "screenshot-2-history-light.png",
+        readmeName: "showcase-history.webp",
         width: 1280,
         height: 800,
         html: `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -394,6 +397,7 @@ const templates = [
     },
     {
         name: "screenshot-3-dark-mode.png",
+        readmeName: "showcase-dark.webp",
         width: 1280,
         height: 800,
         html: `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -533,6 +537,7 @@ const templates = [
     },
     {
         name: "screenshot-4-backup-light.png",
+        readmeName: "showcase-backup.webp",
         width: 1280,
         height: 800,
         html: `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -614,19 +619,19 @@ const templates = [
                         <span class="brand-cn" style="font-size:32px;-webkit-text-stroke:6px #0b2a5c">哔哩续杯</span>
                     </div>
                     <div class="title">轻松<span class="highlight">备份与迁移</span><br/>换设备也能接着看</div>
-                    <div class="desc">所有历史、UP 主偏好与设置均可随时导出，也支持从旧版油猴脚本一键无损迁入。</div>
+                    <div class="desc">将观看历史、UP 主偏好和扩展设置导出为 JSON，<br/>换到新设备后，按需选择要导入的内容。</div>
                     <div class="card-list">
                         <div class="info-card">
-                            <h3>JSON 导入与智能预检</h3>
-                            <p>支持自由勾选历史、UP 主偏好和设置，自动合并较新记录，绝不覆盖误删。</p>
+                            <h3>先预检，再导入</h3>
+                            <p>只合并新增和较新的观看记录，<br/>本机已删除的记录不会被恢复。</p>
                         </div>
                         <div class="info-card">
                             <h3>兼容旧版油猴脚本备份</h3>
-                            <p>直接识别 Tampermonkey 导出的 JSON、TXT 与 ZIP 备份包，平滑升级扩展版。</p>
+                            <p>在油猴中导出包含脚本存储的备份。<br/>支持从 JSON、TXT 或 ZIP 文件导入观看历史。</p>
                         </div>
                         <div class="info-card">
                             <h3>WebDAV 定时自动备份</h3>
-                            <p>支持自建或第三方 HTTPS WebDAV，按设备分目录归档，支持分卷与保留数量控制。</p>
+                            <p>备份按设备分目录保存，支持分卷。<br/>你可以设置备份间隔和保留份数。</p>
                         </div>
                     </div>
                 </div>
@@ -853,6 +858,7 @@ const templates = [
     },
     {
         name: "promo-marquee-1400x560.png",
+        readmeName: "banner.webp",
         width: 1400,
         height: 560,
         html: `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -947,7 +953,7 @@ const templates = [
                         <span class="brand-en">BiliRefill</span>
                     </div>
                     <div class="headline">干杯容易，<span class="highlight">续杯更加贴心～</span></div>
-                    <div class="desc">本地持久记录 Bilibili 视频观看历史、分 P 进度与 UP 主播放偏好，支持封面进度角标、一键续播与自动备份。</div>
+                    <div class="desc">在本地记录 Bilibili 视频的分 P 进度与 UP 主播放偏好，<br/>支持封面进度角标、一键续播与自动备份。</div>
                     <div class="pills">
                         <span class="pill"><span class="pill-dot"></span>封面进度角标</span>
                         <span class="pill"><span class="pill-dot blue"></span>分 P 断点续播</span>
@@ -963,6 +969,53 @@ const templates = [
         </body></html>`,
     },
 ];
+
+async function renderTemplate(page, item, format) {
+    await page.setContent(item.html, { waitUntil: "load" });
+    await page.evaluate(() => globalThis.document.fonts.ready);
+    const screenshot = await page.screenshot({ type: "png", scale: "device" });
+    const width = format === "webp" ? readmeWidth : item.width;
+    const height = Math.round((item.height * width) / item.width);
+    const base64 = await page.evaluate(
+        async ({ b64, w, h, format }) => {
+            const img = new globalThis.Image();
+            img.src = "data:image/png;base64," + b64;
+            await img.decode();
+            if (img.naturalWidth !== w || img.naturalHeight !== h) {
+                throw new Error(`截图尺寸异常：${img.naturalWidth}×${img.naturalHeight}，预期 ${w}×${h}`);
+            }
+            const canvas = globalThis.document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0);
+            if (format === "webp") {
+                // Chromium 在质量为 1 时切换到无损编码，0.99 保留小字细节并减小体积。
+                const webp = canvas.toDataURL("image/webp", 0.99);
+                if (!webp.startsWith("data:image/webp;base64,")) {
+                    throw new Error("浏览器无法生成 WebP 图片");
+                }
+                return webp.split(",")[1];
+            }
+            const data = ctx.getImageData(0, 0, w, h).data;
+            let binary = "";
+            const chunk = 0x8000;
+            for (let i = 0; i < data.length; i += chunk) {
+                binary += String.fromCharCode(...data.subarray(i, i + chunk));
+            }
+            return globalThis.btoa(binary);
+        },
+        { b64: screenshot.toString("base64"), w: width, h: height, format }
+    );
+    const bytes = Buffer.from(base64, "base64");
+    const output = format === "webp" ? bytes : encodeRgb24Png(width, height, bytes);
+    const [name, dir] = format === "webp" ? [item.readmeName, readmeDir] : [item.name, outDir];
+    await writeFile(new URL(name, dir), output);
+    console.log(`${name}: ${width}x${height} (${(output.length / 1024).toFixed(1)} KiB)`);
+    return output.length;
+}
 
 await mkdir(outDir, { recursive: true });
 await copyFile(new URL("extension/icons/icon-128.png", root), new URL("chrome-icon-128.png", outDir));
@@ -993,37 +1046,19 @@ try {
     }, assets.iconSvg);
     await writeFile(new URL("edge-icon-300.png", outDir), Buffer.from(edgeIconB64, "base64"));
 
+    let readmeBytes = 0;
     for (const item of templates) {
-        await page.setViewportSize({ width: item.width, height: item.height });
-        await page.setContent(item.html, { waitUntil: "load" });
-        await page.evaluate(() => globalThis.document.fonts.ready);
-        const rgbaB64 = (await page.screenshot({ type: "png" })).toString("base64");
-        const rawPixelsB64 = await page.evaluate(
-            async ({ b64, w, h }) => {
-                const img = new globalThis.Image();
-                img.src = "data:image/png;base64," + b64;
-                await img.decode();
-                const canvas = globalThis.document.createElement("canvas");
-                canvas.width = w;
-                canvas.height = h;
-                const ctx = canvas.getContext("2d");
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(0, 0, w, h);
-                ctx.drawImage(img, 0, 0, w, h);
-                const data = ctx.getImageData(0, 0, w, h).data;
-                let binary = "";
-                const chunk = 0x8000;
-                for (let i = 0; i < data.length; i += chunk) {
-                    binary += String.fromCharCode(...data.subarray(i, i + chunk));
-                }
-                return globalThis.btoa(binary);
-            },
-            { b64: rgbaB64, w: item.width, h: item.height }
-        );
-        const rgb24Png = encodeRgb24Png(item.width, item.height, Buffer.from(rawPixelsB64, "base64"));
-        await writeFile(new URL(item.name, outDir), rgb24Png);
-        console.log(`${item.name}: ${item.width}x${item.height} (${(rgb24Png.length / 1024).toFixed(1)} KB)`);
+        const viewport = { width: item.width, height: item.height };
+        await page.setViewportSize(viewport);
+        await renderTemplate(page, item, "png");
+        if (item.readmeName) {
+            // 保持模板布局，按目标像素密度重新渲染文字、矢量图和原始截图。
+            const readmePage = await browser.newPage({ viewport, deviceScaleFactor: readmeWidth / item.width });
+            readmeBytes += await renderTemplate(readmePage, item, "webp");
+            await readmePage.close();
+        }
     }
+    console.log(`README WebP 合计：${(readmeBytes / 1_000_000).toFixed(2)} MB（${readmeBytes} 字节）`);
 } finally {
     await browser.close();
 }
